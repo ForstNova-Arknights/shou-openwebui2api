@@ -30,7 +30,8 @@ jobs:
           cache: true
       - name: gofmt check
         run: |
-          gofmt -l main.go main_test.go
+          gofmt -w main.go main_test.go
+          git diff --exit-code -- main.go main_test.go
       - name: go vet
         run: go vet ./...
       - name: go test

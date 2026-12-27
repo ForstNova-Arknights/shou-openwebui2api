@@ -194,7 +194,8 @@ func TestNonStreamAnd401Relogin(t *testing.T) {
 	}
 
 	mock.mu.Lock()
-	mock.force401 = mock.modelsCalls + 1
+	mock.modelsCalls = 0
+	mock.force401 = 1
 	mock.mu.Unlock()
 	resp, err = http.Get(srv.URL + "/v1/models")
 	if err != nil {

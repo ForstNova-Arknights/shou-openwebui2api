@@ -43,7 +43,7 @@ func (m *mockUpstream) handler() http.Handler {
 			_, _ = io.WriteString(w, `{"token":"valid-token"}`)
 		case r.URL.Path == "/api/models":
 			m.modelsCalls++
-			if (m.force401 > 0 && m.modelsCalls >= m.force401) || bearerToken(r.Header.Get("Authorization")) != "valid-token" {
+			if (m.force401 > 0 && m.modelsCalls == m.force401) || bearerToken(r.Header.Get("Authorization")) != "valid-token" {
 				w.WriteHeader(http.StatusUnauthorized)
 				_, _ = io.WriteString(w, `{"detail":"unauthorized"}`)
 				return

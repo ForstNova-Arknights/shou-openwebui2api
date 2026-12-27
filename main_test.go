@@ -21,7 +21,7 @@ type mockUpstream struct {
 	modelsCalls int
 	chatCalls   int
 	newChats    int
-	force401    bool
+	force401    int
 }
 
 func newMockUpstream() *mockUpstream { return &mockUpstream{} }
@@ -43,7 +43,7 @@ func (m *mockUpstream) handler() http.Handler {
 			_, _ = io.WriteString(w, `{"token":"valid-token"}`)
 		case r.URL.Path == "/api/models":
 			m.modelsCalls++
-			if m.force401 || bearerToken(r.Header.Get("Authorization")) != "valid-token" {
+			if (m.force401 > 0 && m.modelsCalls >= m.force401) || bearerToken(r.Header.Get("Authorization")) != "valid-token" {
 				w.WriteHeader(http.StatusUnauthorized)
 				_, _ = io.WriteString(w, `{"detail":"unauthorized"}`)
 				return
@@ -194,7 +194,7 @@ func TestNonStreamAnd401Relogin(t *testing.T) {
 	}
 
 	mock.mu.Lock()
-	mock.force401 = true
+	mock.force401 = mock.modelsCalls + 1
 	mock.mu.Unlock()
 	resp, err = http.Get(srv.URL + "/v1/models")
 	if err != nil {

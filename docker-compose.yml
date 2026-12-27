@@ -1,1 +1,15 @@
-c2VydmljZXM6CiAgc2hvdTJhcGk6CiAgICBpbWFnZTogZ2hjci5pby9mb3JzdG5vdmEtYXJrbmlnaHRzL3Nob3Utb3BlbndlYnVpMmFwaTpsYXRlc3QKICAgIGNvbnRhaW5lcl9uYW1lOiBzaG91MmFwaQogICAgcmVzdGFydDogdW5sZXNzLXN0b3BwZWQKICAgIHBvcnRzOgogICAgICAtICI4MDgwOjgwODAiCiAgICBlbnZpcm9ubWVudDoKICAgICAgTERBUF9VU0VSOiAi5L2g55qE5bel5Y+3IgogICAgICBMREFQX1BBU1NXT1JEOiAi5L2g55qE5a+G56CBIgogICAgICBBQ0NFU1NfVE9LRU46ICJzay1vcHRpb25hbC10b2tlbiIKICAgICAgUFJPWFlfVVJMOiAiIgogICAgICBVUFNUUkVBTV9CQVNFX1VSTDogImh0dHBzOi8vY2hhdC5zaG91LmVkdS5jbiIKICAgICAgTElTVEVOX0FERFI6ICI6ODA4MCIKICAgICAgTE9HX0xFVkVMOiAiaW5mbyIK
+services:
+  shou2api:
+    image: ghcr.io/forstnova-arknights/shou-openwebui2api:latest
+    container_name: shou2api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      LDAP_USER: "你的工号"
+      LDAP_PASSWORD: "你的密码"
+      ACCESS_TOKEN: "sk-optional-token"
+      PROXY_URL: ""
+      UPSTREAM_BASE_URL: "https://chat.shou.edu.cn"
+      LISTEN_ADDR: ":8080"
+      LOG_LEVEL: "info"

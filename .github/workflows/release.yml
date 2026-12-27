@@ -1,1 +1,154 @@
-bmFtZTogUmVsZWFzZQoKb246CiAgcHVzaDoKICAgIHRhZ3M6CiAgICAgIC0gInYqIgogIHdvcmtmbG93X2Rpc3BhdGNoOgogICAgaW5wdXRzOgogICAgICB0YWc6CiAgICAgICAgZGVzY3JpcHRpb246ICJSZWxlYXNlIHRhZyAoZS5nLiB2MS4wLjApIgogICAgICAgIHJlcXVpcmVkOiB0cnVlCiAgICAgICAgdHlwZTogc3RyaW5nCgpwZXJtaXNzaW9uczoKICBjb250ZW50czogd3JpdGUKICBwYWNrYWdlczogd3JpdGUKCmVudjoKICBJTUFHRV9OQU1FOiBnaGNyLmlvLyR7eyBnaXRodWIucmVwb3NpdG9yeSB9fQoKam9iczoKICB0ZXN0OgogICAgbmFtZTogVGVzdAogICAgcnVucy1vbjogdWJ1bnR1LWxhdGVzdAogICAgc3RlcHM6CiAgICAgIC0gdXNlczogYWN0aW9ucy9jaGVja291dEB2NAogICAgICAtIHVzZXM6IGFjdGlvbnMvc2V0dXAtZ29AdjUKICAgICAgICB3aXRoOgogICAgICAgICAgZ28tdmVyc2lvbjogIjEuMjMiCiAgICAgICAgICBjYWNoZTogdHJ1ZQogICAgICAtIG5hbWU6IGdvZm10IGNoZWNrCiAgICAgICAgcnVuOiB8CiAgICAgICAgICB1bmZvcm1hdHRlZD0kKGdvZm10IC1sIG1haW4uZ28gbWFpbl90ZXN0LmdvKQogICAgICAgICAgaWYgWyAtbiAiJHVuZm9ybWF0dGVkIiBdOyB0aGVuCiAgICAgICAgICAgIGVjaG8gIlVuZm9ybWF0dGVkIGZpbGVzOiAkdW5mb3JtYXR0ZWQiCiAgICAgICAgICAgIGV4aXQgMQogICAgICAgICAgZmkKICAgICAgLSBuYW1lOiBnbyB2ZXQKICAgICAgICBydW46IGdvIHZldCAuLy4uLgogICAgICAtIG5hbWU6IGdvIHRlc3QKICAgICAgICBydW46IGdvIHRlc3QgLXJhY2UgLXYgLi8uLi4KCiAgYmluYXJpZXM6CiAgICBuYW1lOiBCdWlsZCAke3sgbWF0cml4Lmdvb3MgfX0vJHt7IG1hdHJpeC5nb2FyY2ggfX0KICAgIG5lZWRzOiB0ZXN0CiAgICBydW5zLW9uOiB1YnVudHUtbGF0ZXN0CiAgICBzdHJhdGVneToKICAgICAgbWF0cml4OgogICAgICAgIGluY2x1ZGU6CiAgICAgICAgICAtIGdvb3M6IGxpbnV4CiAgICAgICAgICAgIGdvYXJjaDogYW1kNjQKICAgICAgICAgIC0gZ29vczogbGludXgKICAgICAgICAgICAgZ29hcmNoOiBhcm02NAogICAgICAgICAgLSBnb29zOiB3aW5kb3dzCiAgICAgICAgICAgIGdvYXJjaDogYW1kNjQKICAgIHN0ZXBzOgogICAgICAtIHVzZXM6IGFjdGlvbnMvY2hlY2tvdXRAdjQKICAgICAgLSB1c2VzOiBhY3Rpb25zL3NldHVwLWdvQHY1CiAgICAgICAgd2l0aDoKICAgICAgICAgIGdvLXZlcnNpb246ICIxLjIzIgogICAgICAgICAgY2FjaGU6IHRydWUKICAgICAgLSBuYW1lOiBCdWlsZAogICAgICAgIGVudjoKICAgICAgICAgIEdPT1M6ICR7eyBtYXRyaXguZ29vcyB9fQogICAgICAgICAgR09BUkNIOiAke3sgbWF0cml4LmdvYXJjaCB9fQogICAgICAgICAgQ0dPX0VOQUJMRUQ6ICIwIgogICAgICAgIHJ1bjogfAogICAgICAgICAgbWtkaXIgLXAgZGlzdAogICAgICAgICAgc3VmZml4PSIiCiAgICAgICAgICBpZiBbICIkR09PUyIgPSAid2luZG93cyIgXTsgdGhlbiBzdWZmaXg9Ii5leGUiOyBmaQogICAgICAgICAgZ28gYnVpbGQgLXRyaW1wYXRoIC1sZGZsYWdzPSItcyAtdyIgLW8gImRpc3Qvc2hvdS1vcGVud2VidWkyYXBpJHtzdWZmaXh9IiAuCiAgICAgICAgICBjcCBSRUFETUUubWQgTElDRU5TRSBkaXN0LwogICAgICAgICAgaWYgWyAiJEdPT1MiID0gIndpbmRvd3MiIF07IHRoZW4KICAgICAgICAgICAgKGNkIGRpc3QgJiYgemlwIC1xICIuLi9zaG91LW9wZW53ZWJ1aTJhcGlfJHtHT09TfV8ke0dPQVJDSH0uemlwIiAic2hvdS1vcGVud2VidWkyYXBpJHtzdWZmaXh9IiBSRUFETUUubWQgTElDRU5TRSkKICAgICAgICAgIGVsc2UKICAgICAgICAgICAgdGFyIC1jemYgInNob3Utb3BlbndlYnVpMmFwaV8ke0dPT1N9XyR7R09BUkNIfS50YXIuZ3oiIC1DIGRpc3QgInNob3Utb3BlbndlYnVpMmFwaSR7c3VmZml4fSIgUkVBRE1FLm1kIExJQ0VOU0UKICAgICAgICAgIGZpCiAgICAgIC0gdXNlczogYWN0aW9ucy91cGxvYWQtYXJ0aWZhY3RAdjQKICAgICAgICB3aXRoOgogICAgICAgICAgbmFtZTogYmluLSR7eyBtYXRyaXguZ29vcyB9fS0ke3sgbWF0cml4LmdvYXJjaCB9fQogICAgICAgICAgcGF0aDogc2hvdS1vcGVud2VidWkyYXBpXyoudGFyLmd6CiAgICAgICAgICBpZi1uby1maWxlcy1mb3VuZDogaWdub3JlCiAgICAgIC0gdXNlczogYWN0aW9ucy91cGxvYWQtYXJ0aWZhY3RAdjQKICAgICAgICB3aXRoOgogICAgICAgICAgbmFtZTogYmluLSR7eyBtYXRyaXguZ29vcyB9fS0ke3sgbWF0cml4LmdvYXJjaCB9fS16aXAKICAgICAgICAgIHBhdGg6IHNob3Utb3BlbndlYnVpMmFwaV8qLnppcAogICAgICAgICAgaWYtbm8tZmlsZXMtZm91bmQ6IGlnbm9yZQoKICBkb2NrZXI6CiAgICBuYW1lOiBEb2NrZXIgbXVsdGktYXJjaAogICAgbmVlZHM6IHRlc3QKICAgIHJ1bnMtb246IHVidW50dS1sYXRlc3QKICAgIHN0ZXBzOgogICAgICAtIHVzZXM6IGFjdGlvbnMvY2hlY2tvdXRAdjQKICAgICAgLSB1c2VzOiBkb2NrZXIvc2V0dXAtcWVtdS1hY3Rpb25AdjMKICAgICAgLSB1c2VzOiBkb2NrZXIvc2V0dXAtYnVpbGR4LWFjdGlvbkB2MwogICAgICAtIG5hbWU6IExvZyBpbiB0byBHSENSCiAgICAgICAgdXNlczogZG9ja2VyL2xvZ2luLWFjdGlvbkB2MwogICAgICAgIHdpdGg6CiAgICAgICAgICByZWdpc3RyeTogZ2hjci5pbwogICAgICAgICAgdXNlcm5hbWU6ICR7eyBnaXRodWIuYWN0b3IgfX0KICAgICAgICAgIHBhc3N3b3JkOiAke3sgc2VjcmV0cy5HSVRIVUJfVE9LRU4gfX0KICAgICAgLSBuYW1lOiBFeHRyYWN0IG1ldGFkYXRhCiAgICAgICAgaWQ6IG1ldGEKICAgICAgICB1c2VzOiBkb2NrZXIvbWV0YWRhdGEtYWN0aW9uQHY1CiAgICAgICAgd2l0aDoKICAgICAgICAgIGltYWdlczogJHt7IGVudi5JTUFHRV9OQU1FIH19CiAgICAgICAgICB0YWdzOiB8CiAgICAgICAgICAgIHR5cGU9c2VtdmVyLHBhdHRlcm49e3t2ZXJzaW9ufX0KICAgICAgICAgICAgdHlwZT1zZW12ZXIscGF0dGVybj17e21ham9yfX0ue3ttaW5vcn19CiAgICAgICAgICAgIHR5cGU9cmF3LHZhbHVlPWxhdGVzdCxlbmFibGU9JHt7IGdpdGh1Yi5yZWZfdHlwZSA9PSAndGFnJyB9fQogICAgICAtIG5hbWU6IEJ1aWxkIGFuZCBwdXNoCiAgICAgICAgdXNlczogZG9ja2VyL2J1aWxkLXB1c2gtYWN0aW9uQHY2CiAgICAgICAgd2l0aDoKICAgICAgICAgIGNvbnRleHQ6IC4KICAgICAgICAgIHBsYXRmb3JtczogbGludXgvYW1kNjQsbGludXgvYXJtNjQKICAgICAgICAgIHB1c2g6IHRydWUKICAgICAgICAgIHRhZ3M6ICR7eyBzdGVwcy5tZXRhLm91dHB1dHMudGFncyB9fQogICAgICAgICAgbGFiZWxzOiAke3sgc3RlcHMubWV0YS5vdXRwdXRzLmxhYmVscyB9fQogICAgICAgICAgY2FjaGUtZnJvbTogdHlwZT1naGEKICAgICAgICAgIGNhY2hlLXRvOiB0eXBlPWdoYSxtb2RlPW1heAoKICByZWxlYXNlOgogICAgbmFtZTogUHVibGlzaCBSZWxlYXNlCiAgICBuZWVkczogW2JpbmFyaWVzLCBkb2NrZXJdCiAgICBydW5zLW9uOiB1YnVudHUtbGF0ZXN0CiAgICBzdGVwczoKICAgICAgLSB1c2VzOiBhY3Rpb25zL2NoZWNrb3V0QHY0CiAgICAgIC0gdXNlczogYWN0aW9ucy9kb3dubG9hZC1hcnRpZmFjdEB2NAogICAgICAgIHdpdGg6CiAgICAgICAgICBwYXRoOiBhcnRpZmFjdHMKICAgICAgICAgIG1lcmdlLW11bHRpcGxlOiB0cnVlCiAgICAgIC0gbmFtZTogQ2hlY2tzdW1zCiAgICAgICAgcnVuOiB8CiAgICAgICAgICBjZCBhcnRpZmFjdHMKICAgICAgICAgIHNoYTI1NnN1bSBzaG91LW9wZW53ZWJ1aTJhcGlfKiA+IGNoZWNrc3Vtcy50eHQKICAgICAgICAgIGNhdCBjaGVja3N1bXMudHh0CiAgICAgIC0gbmFtZTogRGV0ZXJtaW5lIHRhZwogICAgICAgIGlkOiB0YWcKICAgICAgICBydW46IHwKICAgICAgICAgIGlmIFsgIiR7eyBnaXRodWIuZXZlbnRfbmFtZSB9fSIgPSAid29ya2Zsb3dfZGlzcGF0Y2giIF07IHRoZW4KICAgICAgICAgICAgZWNobyAidmFsdWU9JHt7IGlucHV0cy50YWcgfX0iID4+ICIkR0lUSFVCX09VVFBVVCIKICAgICAgICAgIGVsc2UKICAgICAgICAgICAgZWNobyAidmFsdWU9JHtHSVRIVUJfUkVGX05BTUV9IiA+PiAiJEdJVEhVQl9PVVRQVVQiCiAgICAgICAgICBmaQogICAgICAtIG5hbWU6IENyZWF0ZSBHaXRIdWIgUmVsZWFzZQogICAgICAgIHVzZXM6IHNvZnRwcm9wcy9hY3Rpb24tZ2gtcmVsZWFzZUB2MgogICAgICAgIHdpdGg6CiAgICAgICAgICB0YWdfbmFtZTogJHt7IHN0ZXBzLnRhZy5vdXRwdXRzLnZhbHVlIH19CiAgICAgICAgICBuYW1lOiAke3sgc3RlcHMudGFnLm91dHB1dHMudmFsdWUgfX0KICAgICAgICAgIGdlbmVyYXRlX3JlbGVhc2Vfbm90ZXM6IHRydWUKICAgICAgICAgIGZpbGVzOiB8CiAgICAgICAgICAgIGFydGlmYWN0cy9zaG91LW9wZW53ZWJ1aTJhcGlfKgogICAgICAgICAgICBhcnRpZmFjdHMvY2hlY2tzdW1zLnR4dAo=
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  packages: write
+
+env:
+  IMAGE_NAME: ghcr.io/${{ github.repository }}
+
+jobs:
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: true
+      - name: gofmt check
+        run: |
+          unformatted=$(gofmt -l main.go main_test.go)
+          if [ -n "$unformatted" ]; then
+            echo "Unformatted files: $unformatted"
+            exit 1
+          fi
+      - name: go vet
+        run: go vet ./...
+      - name: go test
+        run: go test -race -v ./...
+
+  binaries:
+    name: Build ${{ matrix.goos }}/${{ matrix.goarch }}
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - goos: linux
+            goarch: amd64
+          - goos: linux
+            goarch: arm64
+          - goos: windows
+            goarch: amd64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache: true
+      - name: Build
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          CGO_ENABLED: "0"
+        run: |
+          mkdir -p dist
+          suffix=""
+          if [ "$GOOS" = "windows" ]; then suffix=".exe"; fi
+          go build -trimpath -ldflags="-s -w" -o "dist/shou-openwebui2api${suffix}" .
+          cp README.md LICENSE dist/
+          if [ "$GOOS" = "windows" ]; then
+            (cd dist && zip -q "../shou-openwebui2api_${GOOS}_${GOARCH}.zip" "shou-openwebui2api${suffix}" README.md LICENSE)
+          else
+            tar -czf "shou-openwebui2api_${GOOS}_${GOARCH}.tar.gz" -C dist "shou-openwebui2api${suffix}" README.md LICENSE
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: shou-openwebui2api_*.tar.gz
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bin-${{ matrix.goos }}-${{ matrix.goarch }}-zip
+          path: shou-openwebui2api_*.zip
+          if-no-files-found: ignore
+
+  docker:
+    name: Docker multi-arch
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE_NAME }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ github.ref_type == 'tag' }}
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  release:
+    name: Publish Release
+    needs: [binaries, docker]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Checksums
+        run: |
+          cd artifacts
+          sha256sum shou-openwebui2api_* > checksums.txt
+          cat checksums.txt
+      - name: Determine tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "value=${{ inputs.tag }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.value }}
+          name: ${{ steps.tag.outputs.value }}
+          generate_release_notes: true
+          files: |
+            artifacts/shou-openwebui2api_*
+            artifacts/checksums.txt

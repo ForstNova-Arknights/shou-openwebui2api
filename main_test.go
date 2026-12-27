@@ -62,6 +62,17 @@ func (m *mockUpstream) handler() http.Handler {
 				_, _ = io.WriteString(w, `{"detail":"chat_id must not be sent"}`)
 				return
 			}
+			var req struct {
+				Stream *bool `json:"stream"`
+			}
+			_ = json.Unmarshal(body, &req)
+			if req.Stream != nil && !*req.Stream {
+				// The real upstream answers stream:false with plain JSON using
+				// `message.reasoning`; the proxy must not depend on that shape.
+				w.Header().Set("Content-Type", "application/json")
+				_, _ = io.WriteString(w, `{"id":"chatcmpl-up","object":"chat.completion","choices":[{"index":0,"message":{"role":"assistant","content":"Hello world","reasoning":"thinking "},"finish_reason":"stop"}],"usage":{"prompt_tokens":2,"completion_tokens":2,"total_tokens":4}}`)
+				return
+			}
 			w.Header().Set("Content-Type", "text/event-stream")
 			_, _ = fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"reasoning\":\"thinking \"}}]}\n\n")
 			_, _ = fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"Hello\"}}]}\n\n")

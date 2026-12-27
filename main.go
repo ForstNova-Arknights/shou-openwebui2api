@@ -69,25 +69,23 @@ type app struct {
 }
 
 type config struct {
-	BaseURL        string
-	ListenAddr     string
-	AccessToken    string
-	ProxyURL       string
-	LoginTTL       time.Duration
-	Timeout        time.Duration
-	AutoCreateChat bool
-	Users          []string
-	Passwords      []string
+	BaseURL     string
+	ListenAddr  string
+	AccessToken string
+	ProxyURL    string
+	LoginTTL    time.Duration
+	Timeout     time.Duration
+	Users       []string
+	Passwords   []string
 }
 
 func loadConfig() (config, error) {
 	cfg := config{
-		BaseURL:        envFirst("UPSTREAM_BASE_URL", "https://chat.shou.edu.cn"),
-		ListenAddr:     envFirst("LISTEN_ADDR", ":8080"),
-		AccessToken:    envFirst("ACCESS_TOKEN", "API_TOKEN", "TOKEN"),
-		ProxyURL:       envFirst("PROXY_URL", "UPSTREAM_PROXY", "HTTPS_PROXY", "HTTP_PROXY"),
-		LoginTTL:       30 * time.Minute,
-		AutoCreateChat: envBool("AUTO_CREATE_CHAT", true),
+		BaseURL:     envFirst("UPSTREAM_BASE_URL", "https://chat.shou.edu.cn"),
+		ListenAddr:  envFirst("LISTEN_ADDR", ":8080"),
+		AccessToken: envFirst("ACCESS_TOKEN", "API_TOKEN", "TOKEN"),
+		ProxyURL:    envFirst("PROXY_URL", "UPSTREAM_PROXY", "HTTPS_PROXY", "HTTP_PROXY"),
+		LoginTTL:    30 * time.Minute,
 	}
 
 	users := splitCSV(envFirst("LDAP_USER", "USER", "LDAP_ID"))
@@ -556,15 +554,10 @@ func (a *app) handleChatCompletions(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	chatID := strings.TrimSpace(req.ChatID)
-	if chatID == "" && a.cfg.AutoCreateChat {
-		chatID, err = a.createChat(ctx, acc, tok)
-		if err != nil {
-			writeError(w, http.StatusBadGateway, err.Error())
-			return
-		}
-	}
-	payload, err := buildUpstreamPayload(req, stream, chatID)
+	// Upstream saved-chat mode streams its answer over Socket.IO and returns
+	// only `null` in the HTTP response. Always use the stateless mode (no
+	// chat_id); OpenAI clients send the full conversation with every request.
+	payload, err := buildUpstreamPayload(req, stream, "")
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
@@ -585,7 +578,7 @@ func (a *app) handleChatCompletions(w http.ResponseWriter, r *http.Request) {
 		a.serveNonStream(w, resp.Body, req.Model)
 		return
 	}
-	a.serveStream(w, r, resp, acc, tok, req.Model, chatID, includeUsage)
+	a.serveStream(w, r, resp, acc, tok, req.Model, "", includeUsage)
 }
 
 func wantsUsage(raw json.RawMessage) bool {
@@ -646,28 +639,6 @@ func buildUpstreamPayload(req chatRequest, stream bool, chatID string) ([]byte, 
 	return json.Marshal(out)
 }
 
-func (a *app) createChat(ctx context.Context, acc *account, tok string) (string, error) {
-	resp, _, err := a.upstream(ctx, http.MethodPost, "/api/v1/chats/new", []byte(`{}`), acc, tok)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-	raw, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
-	if err != nil {
-		return "", err
-	}
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return "", fmt.Errorf("create chat HTTP %d: %s", resp.StatusCode, strings.TrimSpace(string(raw)))
-	}
-	var out struct {
-		ID string `json:"id"`
-	}
-	if err := json.Unmarshal(raw, &out); err != nil {
-		return "", fmt.Errorf("decode chat id: %w", err)
-	}
-	return out.ID, nil
-}
-
 type upstreamChunk struct {
 	ID      string `json:"id"`
 	Model   string `json:"model"`
@@ -709,6 +680,33 @@ func (c *upstreamChunk) deltaText() string {
 	return ""
 }
 
+// deltaContent returns only the visible answer text of a delta. Reasoning
+// tokens are exposed separately as `reasoning_content` (DeepSeek style).
+func (c *upstreamChunk) deltaContent() string {
+	if len(c.Choices) == 0 {
+		return ""
+	}
+	ch := c.Choices[0]
+	if ch.Delta.Content != "" {
+		return ch.Delta.Content
+	}
+	if ch.Text != "" {
+		return ch.Text
+	}
+	return ""
+}
+
+func (c *upstreamChunk) deltaReasoning() string {
+	if len(c.Choices) == 0 {
+		return ""
+	}
+	ch := c.Choices[0]
+	if ch.Delta.Reasoning != "" {
+		return ch.Delta.Reasoning
+	}
+	return ch.Delta.ReasoningContent
+}
+
 func (c *upstreamChunk) finishReason() string {
 	if len(c.Choices) == 0 {
 		return ""
@@ -726,11 +724,12 @@ func (c *upstreamChunk) fullContent() string {
 	if c.Choices[0].Message.Content != "" {
 		return c.Choices[0].Message.Content
 	}
-	return c.deltaText()
+	return c.deltaContent()
 }
 
 func (a *app) serveNonStream(w http.ResponseWriter, body io.Reader, model string) {
 	var content strings.Builder
+	var reasoning strings.Builder
 	var usage map[string]any
 	finish := "stop"
 	respID := "chatcmpl-" + randomHex()
@@ -759,9 +758,10 @@ func (a *app) serveNonStream(w http.ResponseWriter, body io.Reader, model string
 		if chunk.Usage != nil {
 			usage = chunk.Usage
 		}
-		if t := chunk.deltaText(); t != "" {
-			content.WriteString(t)
-		} else if t := chunk.fullContent(); t != "" {
+		if t := chunk.deltaReasoning(); t != "" {
+			reasoning.WriteString(t)
+		}
+		if t := chunk.fullContent(); t != "" {
 			content.WriteString(t)
 		}
 		if fr := chunk.finishReason(); fr != "" {
@@ -771,6 +771,10 @@ func (a *app) serveNonStream(w http.ResponseWriter, body io.Reader, model string
 	if usage == nil {
 		usage = map[string]any{"prompt_tokens": 0, "completion_tokens": 0, "total_tokens": 0}
 	}
+	message := map[string]any{"role": "assistant", "content": content.String()}
+	if reasoning.Len() > 0 {
+		message["reasoning_content"] = reasoning.String()
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"id":      respID,
 		"object":  "chat.completion",
@@ -778,7 +782,7 @@ func (a *app) serveNonStream(w http.ResponseWriter, body io.Reader, model string
 		"model":   model,
 		"choices": []map[string]any{{
 			"index":         0,
-			"message":       map[string]any{"role": "assistant", "content": content.String()},
+			"message":       message,
 			"finish_reason": finish,
 		}},
 		"usage": usage,
@@ -868,7 +872,16 @@ func (a *app) serveStream(w http.ResponseWriter, r *http.Request, resp *http.Res
 		if chunk.Usage != nil {
 			usage = chunk.Usage
 		}
-		if text := chunk.deltaText(); text != "" {
+		if think := chunk.deltaReasoning(); think != "" {
+			if !writeChunk(map[string]any{
+				"index":         0,
+				"delta":         map[string]any{"reasoning_content": think},
+				"finish_reason": nil,
+			}, nil) {
+				return
+			}
+		}
+		if text := chunk.deltaContent(); text != "" {
 			if !writeChunk(map[string]any{
 				"index":         0,
 				"delta":         map[string]any{"content": text},

@@ -1,1 +1,3 @@
-bW9kdWxlIHNob3Utb3BlbndlYnVpMmFwaQoKZ28gMS4yMwo=
+module shou-openwebui2api
+
+go 1.23

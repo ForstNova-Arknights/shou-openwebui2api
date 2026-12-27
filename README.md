@@ -37,7 +37,6 @@ data: [DONE]
 | `ACCESS_TOKEN` | 否 | 空 | 客户端访问本代理所需 Bearer Token；为空则不鉴权 |
 | `PROXY_URL` | 否 | 空 | 上游代理，如 `http://127.0.0.1:7890`、`socks5://user:pass@host:1080`；亦支持 `HTTP_PROXY` / `HTTPS_PROXY` |
 | `LISTEN_ADDR` | 否 | `:8080` | 监听地址 |
-| `AUTO_CREATE_CHAT` | 否 | `true` | 是否自动 `POST /api/v1/chats/new` 创建会话 |
 | `LOGIN_TTL` | 否 | `30m` | JWT 缓存有效期，到期或 401 时自动重新登录 |
 | `UPSTREAM_TIMEOUT` | 否 | `0` | 单次请求超时（`0` 表示不限制，适合长流式输出） |
 | `LOG_LEVEL` | 否 | `info` | `debug` / `info` / `warn` / `error` |
@@ -88,11 +87,12 @@ docker run -d --name shou2api \
 - `stream: true`（默认）：返回 `text/event-stream`，格式与 OpenAI 一致，以 `data: [DONE]` 结束
 - `stream: false`：累积上游 SSE 增量后返回标准 `chat.completion` JSON
 - `temperature` / `top_p` / `max_tokens` / `stop` / `presence_penalty` / `frequency_penalty` / `seed` 映射到 Open WebUI `params`
-- `chat_id` 若提供则复用已有会话，否则按 `AUTO_CREATE_CHAT` 自动创建并把 `chat_id` 传给上游
+- 本代理始终以无状态模式调用上游（不创建、不传递 `chat_id`）；多轮对话由客户端每次携带完整 `messages`。上游带 `chat_id` 的“已保存会话”模式改为通过 Socket.IO 推送，HTTP 响应只有 `null`，不适合纯 API 代理
+- 上游的思考过程（`delta.reasoning`）以 DeepSeek 兼容的 `delta.reasoning_content` 字段单独输出，不会混入 `content`；非流式响应在 `message.reasoning_content` 中返回
 
 ### `POST /v1/chats/{chat_id}/runs/cancel` 与 `DELETE /v1/chats/{chat_id}/runs/{run_id}`
 
-客户端断开流式连接时自动尽力取消上游生成；也可手动调用。
+无状态模式下没有 `chat_id`，客户端断开流式连接时代理会停止读取并关闭上游连接；上述取消接口仅作为兼容路由保留。
 
 ### 认证
 

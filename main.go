@@ -557,7 +557,10 @@ func (a *app) handleChatCompletions(w http.ResponseWriter, r *http.Request) {
 	// Upstream saved-chat mode streams its answer over Socket.IO and returns
 	// only `null` in the HTTP response. Always use the stateless mode (no
 	// chat_id); OpenAI clients send the full conversation with every request.
-	payload, err := buildUpstreamPayload(req, stream, "")
+	// Upstream non-stream responses also use a different JSON shape
+	// (`message.reasoning` instead of `reasoning_content`), so always ask
+	// upstream for SSE and aggregate it ourselves when the client wants JSON.
+	payload, err := buildUpstreamPayload(req, true, "")
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return

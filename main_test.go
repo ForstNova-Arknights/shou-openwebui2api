@@ -57,12 +57,13 @@ func (m *mockUpstream) handler() http.Handler {
 		case r.URL.Path == "/api/chat/completions":
 			m.chatCalls++
 			body, _ := io.ReadAll(r.Body)
-			if !strings.Contains(string(body), `"chat_id":"chat-123"`) {
+			if strings.Contains(string(body), `"chat_id"`) {
 				w.WriteHeader(http.StatusBadRequest)
-				_, _ = io.WriteString(w, `{"detail":"missing chat_id"}`)
+				_, _ = io.WriteString(w, `{"detail":"chat_id must not be sent"}`)
 				return
 			}
 			w.Header().Set("Content-Type", "text/event-stream")
+			_, _ = fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"reasoning\":\"thinking \"}}]}\n\n")
 			_, _ = fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"Hello\"}}]}\n\n")
 			_, _ = fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\" world\"}}]}\n\n")
 			_, _ = fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":2,\"total_tokens\":4}}\n\n")
@@ -152,6 +153,9 @@ func TestLoginModelsAndStream(t *testing.T) {
 			t.Fatalf("stream missing %q:\n%s", want, text)
 		}
 	}
+	if !strings.Contains(text, `"reasoning_content":"thinking "`) || strings.Contains(text, `"content":"thinking`) {
+		t.Fatalf("reasoning leaked into content or missing:\n%s", text)
+	}
 	if mock.logins != 1 {
 		t.Fatalf("expected cached token reuse, logins=%d", mock.logins)
 	}
@@ -183,7 +187,8 @@ func TestNonStreamAnd401Relogin(t *testing.T) {
 		Object  string `json:"object"`
 		Choices []struct {
 			Message struct {
-				Content string `json:"content"`
+				Content          string `json:"content"`
+				ReasoningContent string `json:"reasoning_content"`
 			} `json:"message"`
 		} `json:"choices"`
 	}
@@ -191,6 +196,9 @@ func TestNonStreamAnd401Relogin(t *testing.T) {
 	resp.Body.Close()
 	if out.Object != "chat.completion" || len(out.Choices) != 1 || out.Choices[0].Message.Content != "Hello world" {
 		t.Fatalf("bad non-stream response: %+v", out)
+	}
+	if out.Choices[0].Message.ReasoningContent != "thinking " {
+		t.Fatalf("bad reasoning_content: %+v", out.Choices[0].Message)
 	}
 
 	mock.mu.Lock()

@@ -220,6 +220,18 @@ func (a *app) nextAccount() *account {
 	return a.accounts[start]
 }
 
+func (a *account) lockedValidToken() string {
+	if a.token != "" && time.Now().Before(a.expire) {
+		return a.token
+	}
+	return ""
+}
+
+func (a *account) lockedSetToken(tok string, ttl time.Duration) {
+	a.token = tok
+	a.expire = time.Now().Add(ttl)
+}
+
 func (a *app) login(ctx context.Context, acc *account, force bool) (string, error) {
 	if !force {
 		if tok := acc.validToken(); tok != "" {
@@ -241,7 +253,7 @@ func (a *app) login(ctx context.Context, acc *account, force bool) (string, erro
 		}
 	}
 	if !force {
-		if tok := acc.validToken(); tok != "" {
+		if tok := acc.lockedValidToken(); tok != "" {
 			acc.mu.Unlock()
 			return tok, nil
 		}
@@ -254,7 +266,7 @@ func (a *app) login(ctx context.Context, acc *account, force bool) (string, erro
 	acc.mu.Lock()
 	acc.inflight = nil
 	if err == nil {
-		acc.setToken(tok, a.cfg.LoginTTL)
+		acc.lockedSetToken(tok, a.cfg.LoginTTL)
 	}
 	sf.err = err
 	close(sf.done)

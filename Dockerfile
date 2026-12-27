@@ -1,1 +1,13 @@
-IyBzeW50YXg9ZG9ja2VyL2RvY2tlcmZpbGU6MQpGUk9NIC0tcGxhdGZvcm09JEJVSUxEUExBVEZPUk0gZ29sYW5nOjEuMjMtYWxwaW5lIEFTIGJ1aWxkZXIKQVJHIFRBUkdFVE9TIFRBUkdFVEFSQ0gKV09SS0RJUiAvc3JjCkNPUFkgZ28ubW9kIG1haW4uZ28gLi8KUlVOIENHT19FTkFCTEVEPTAgR09PUz0kVEFSR0VUT1MgR09BUkNIPSRUQVJHRVRBUkNIIGdvIGJ1aWxkIC10cmltcGF0aCAtbGRmbGFncz0iLXMgLXciIC1vIC9vdXQvc2hvdS1vcGVud2VidWkyYXBpIC4KCkZST00gYWxwaW5lOjMuMjEKUlVOIGFwayBhZGQgLS1uby1jYWNoZSBjYS1jZXJ0aWZpY2F0ZXMgdHpkYXRhICYmIGFkZHVzZXIgLUQgLXUgMTAwMDEgYXBwdXNlcgpDT1BZIC0tZnJvbT1idWlsZGVyIC9vdXQvc2hvdS1vcGVud2VidWkyYXBpIC91c3IvbG9jYWwvYmluL3Nob3Utb3BlbndlYnVpMmFwaQpVU0VSIGFwcHVzZXIKRVhQT1NFIDgwODAKRU5UUllQT0lOVCBbIi91c3IvbG9jYWwvYmluL3Nob3Utb3BlbndlYnVpMmFwaSJdCg==
+# syntax=docker/dockerfile:1
+FROM --platform=$BUILDPLATFORM golang:1.23-alpine AS builder
+ARG TARGETOS TARGETARCH
+WORKDIR /src
+COPY go.mod main.go ./
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /out/shou-openwebui2api .
+
+FROM alpine:3.21
+RUN apk add --no-cache ca-certificates tzdata && adduser -D -u 10001 appuser
+COPY --from=builder /out/shou-openwebui2api /usr/local/bin/shou-openwebui2api
+USER appuser
+EXPOSE 8080
+ENTRYPOINT ["/usr/local/bin/shou-openwebui2api"]

@@ -5,7 +5,7 @@
 - 自动完成统一身份认证 LDAP 登录（`POST /api/v1/auths/ldap`），维护并自动刷新 JWT
 - 提供 OpenAI Chat Completions API（`/v1/chat/completions`，支持 SSE 流式、非流式、`stream_options.include_usage`、取消生成）
 - 支持上游 HTTP/SOCKS5 代理、可选访问 Token、可选多账号轮询
-- 提供 Docker 镜像（linux/amd64 + linux/arm64）与 GitHub Release 二进制
+- 提供 Docker 镜像（linux/amd64 + linux/arm64 + linux/arm/v7）与 GitHub Release 二进制
 
 ## 工作原理
 
@@ -14,8 +14,7 @@ OpenAI 客户端 ──Bearer <可选 ACCESS_TOKEN>──> 本代理 ──Beare
                                                     │
                                                     ├─ POST /api/v1/auths/ldap   {"user":"<工号>","password":"<密码>"}
                                                     ├─ GET  /api/models
-                                                    ├─ POST /api/v1/chats/new
-                                                    └─ POST /api/chat/completions (SSE)
+                                                    └─ POST /api/chat/completions (无状态模式, SSE)
 ```
 
 上游响应为 Open WebUI SSE：
@@ -57,6 +56,8 @@ docker run -d --name shou2api \
 
 `docker-compose.yml` 提供了等价配置。
 
+如果所在网络直连 GHCR 较慢，可改用南京大学镜像源 `ghcr.nju.edu.cn/forstnova-arknights/shou-openwebui2api:latest`（同一镜像，仅换了域名；国内部分网络可用）。
+
 ## API
 
 ### `GET /health`
@@ -75,7 +76,7 @@ docker run -d --name shou2api \
 
 ```json
 {
-  "model": "DeepSeek-V3.1",
+  "model": "deepseek-flash",
   "messages": [{"role": "user", "content": "你好"}],
   "stream": true,
   "temperature": 0.7,
@@ -103,8 +104,8 @@ docker run -d --name shou2api \
 禁止本地编译：所有二进制与 Docker 镜像均由 `.github/workflows/release.yml` 在 GitHub Actions 中构建。
 
 - 推送 `v*` tag 或手动触发 workflow 即发布 GitHub Release
-- 产物：`shou-openwebui2api_<version>_linux_amd64.tar.gz`、`..._linux_arm64.tar.gz`、`..._windows_amd64.zip`、`checksums.txt`
-- 同时推送多架构镜像到 GHCR：`ghcr.io/<owner>/shou-openwebui2api:<tag>` 与 `:latest`
+- 产物：`shou-openwebui2api_linux_amd64.tar.gz`、`shou-openwebui2api_linux_arm64.tar.gz`、`shou-openwebui2api_linux_arm.tar.gz`（ARMv7）、`shou-openwebui2api_windows_amd64.zip`、`checksums.txt`
+- 同时推送多架构镜像到 GHCR：`ghcr.io/<owner>/shou-openwebui2api:<tag>` 与 `:latest`，平台为 `linux/amd64`、`linux/arm64`、`linux/arm/v7`
 - 本仓库与 GHCR 镜像为公开；不要在仓库、Issue、PR 或镜像标签中填写工号、密码或 Token
 
 ## 免责声明

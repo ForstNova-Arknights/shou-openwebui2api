@@ -1,1 +1,241 @@
-cGFja2FnZSBtYWluCgppbXBvcnQgKAoJImNvbnRleHQiCgkiZW5jb2RpbmcvanNvbiIKCSJmbXQiCgkiaW8iCgkibmV0L2h0dHAiCgkibmV0L2h0dHAvaHR0cHRlc3QiCgkibmV0L3VybCIKCSJzdHJpbmdzIgoJInN5bmMiCgkidGVzdGluZyIKKQoKdHlwZSBtb2NrVXBzdHJlYW0gc3RydWN0IHsKCW11ICAgICAgICAgIHN5bmMuTXV0ZXgKCWxvZ2lucyAgICAgIGludAoJbGFzdFVzZXIgICAgc3RyaW5nCglsYXN0UGFzcyAgICBzdHJpbmcKCW1vZGVsc0NhbGxzIGludAoJY2hhdENhbGxzICAgaW50CgluZXdDaGF0cyAgICBpbnQKCWZvcmNlNDAxICAgIGJvb2wKfQoKZnVuYyBuZXdNb2NrVXBzdHJlYW0oKSAqbW9ja1Vwc3RyZWFtIHsgcmV0dXJuICZtb2NrVXBzdHJlYW17fSB9CgpmdW5jIChtICptb2NrVXBzdHJlYW0pIGhhbmRsZXIoKSBodHRwLkhhbmRsZXIgewoJcmV0dXJuIGh0dHAuSGFuZGxlckZ1bmMoZnVuYyh3IGh0dHAuUmVzcG9uc2VXcml0ZXIsIHIgKmh0dHAuUmVxdWVzdCkgewoJCW0ubXUuTG9jaygpCgkJZGVmZXIgbS5tdS5VbmxvY2soKQoJCXN3aXRjaCB7CgkJY2FzZSByLlVSTC5QYXRoID09ICIvYXBpL3YxL2F1dGhzL2xkYXAiICYmIHIuTWV0aG9kID09IGh0dHAuTWV0aG9kUG9zdDoKCQkJdmFyIGJvZHkgc3RydWN0IHsKCQkJCVVzZXIgICAgIHN0cmluZyBganNvbjoidXNlciJgCgkJCQlQYXNzd29yZCBzdHJpbmcgYGpzb246InBhc3N3b3JkImAKCQkJfQoJCQlfID0ganNvbi5OZXdEZWNvZGVyKHIuQm9keSkuRGVjb2RlKCZib2R5KQoJCQltLmxvZ2lucysrCgkJCW0ubGFzdFVzZXIsIG0ubGFzdFBhc3MgPSBib2R5LlVzZXIsIGJvZHkuUGFzc3dvcmQKCQkJdy5IZWFkZXIoKS5TZXQoIkNvbnRlbnQtVHlwZSIsICJhcHBsaWNhdGlvbi9qc29uIikKCQkJXywgXyA9IGlvLldyaXRlU3RyaW5nKHcsIGB7InRva2VuIjoidmFsaWQtdG9rZW4ifWApCgkJY2FzZSByLlVSTC5QYXRoID09ICIvYXBpL21vZGVscyI6CgkJCW0ubW9kZWxzQ2FsbHMrKwoJCQlpZiBtLmZvcmNlNDAxIHx8IGJlYXJlclRva2VuKHIuSGVhZGVyLkdldCgiQXV0aG9yaXphdGlvbiIpKSAhPSAidmFsaWQtdG9rZW4iIHsKCQkJCXcuV3JpdGVIZWFkZXIoaHR0cC5TdGF0dXNVbmF1dGhvcml6ZWQpCgkJCQlfLCBfID0gaW8uV3JpdGVTdHJpbmcodywgYHsiZGV0YWlsIjoidW5hdXRob3JpemVkIn1gKQoJCQkJcmV0dXJuCgkJCX0KCQkJdy5IZWFkZXIoKS5TZXQoIkNvbnRlbnQtVHlwZSIsICJhcHBsaWNhdGlvbi9qc29uIikKCQkJXywgXyA9IGlvLldyaXRlU3RyaW5nKHcsIGBbeyJpZCI6IkRlZXBTZWVrLVYzLjEiLCJuYW1lIjoiRGVlcFNlZWstVjMuMSJ9XWApCgkJY2FzZSByLlVSTC5QYXRoID09ICIvYXBpL3YxL2NoYXRzL25ldyI6CgkJCW0ubmV3Q2hhdHMrKwoJCQl3LkhlYWRlcigpLlNldCgiQ29udGVudC1UeXBlIiwgImFwcGxpY2F0aW9uL2pzb24iKQoJCQlfLCBfID0gaW8uV3JpdGVTdHJpbmcodywgYHsiaWQiOiJjaGF0LTEyMyJ9YCkKCQljYXNlIHIuVVJMLlBhdGggPT0gIi9hcGkvY2hhdC9jb21wbGV0aW9ucyI6CgkJCW0uY2hhdENhbGxzKysKCQkJYm9keSwgXyA6PSBpby5SZWFkQWxsKHIuQm9keSkKCQkJaWYgIXN0cmluZ3MuQ29udGFpbnMoc3RyaW5nKGJvZHkpLCBgImNoYXRfaWQiOiJjaGF0LTEyMyJgKSB7CgkJCQl3LldyaXRlSGVhZGVyKGh0dHAuU3RhdHVzQmFkUmVxdWVzdCkKCQkJCV8sIF8gPSBpby5Xcml0ZVN0cmluZyh3LCBgeyJkZXRhaWwiOiJtaXNzaW5nIGNoYXRfaWQifWApCgkJCQlyZXR1cm4KCQkJfQoJCQl3LkhlYWRlcigpLlNldCgiQ29udGVudC1UeXBlIiwgInRleHQvZXZlbnQtc3RyZWFtIikKCQkJXywgXyA9IGZtdC5GcHJpbnQodywgImRhdGE6IHtcImNob2ljZXNcIjpbe1wiZGVsdGFcIjp7XCJjb250ZW50XCI6XCJIZWxsb1wifX1dfVxuXG4iKQoJCQlfLCBfID0gZm10LkZwcmludCh3LCAiZGF0YToge1wiY2hvaWNlc1wiOlt7XCJkZWx0YVwiOntcImNvbnRlbnRcIjpcIiB3b3JsZFwifX1dfVxuXG4iKQoJCQlfLCBfID0gZm10LkZwcmludCh3LCAiZGF0YToge1wiY2hvaWNlc1wiOlt7XCJkZWx0YVwiOnt9LFwiZmluaXNoX3JlYXNvblwiOlwic3RvcFwifV0sXCJ1c2FnZVwiOntcInByb21wdF90b2tlbnNcIjoyLFwiY29tcGxldGlvbl90b2tlbnNcIjoyLFwidG90YWxfdG9rZW5zXCI6NH19XG5cbiIpCgkJCV8sIF8gPSBmbXQuRnByaW50KHcsICJkYXRhOiBbRE9ORV1cblxuIikKCQlkZWZhdWx0OgoJCQl3LldyaXRlSGVhZGVyKGh0dHAuU3RhdHVzTm90Rm91bmQpCgkJfQoJfSkKfQoKZnVuYyB0ZXN0Q29uZmlnKHQgKnRlc3RpbmcuVCwgZW52IG1hcFtzdHJpbmddc3RyaW5nKSBjb25maWcgewoJdC5IZWxwZXIoKQoJZm9yIGssIHYgOj0gcmFuZ2UgZW52IHsKCQl0LlNldGVudihrLCB2KQoJfQoJZm9yIF8sIGsgOj0gcmFuZ2UgW11zdHJpbmd7IlVQU1RSRUFNX0JBU0VfVVJMIiwgIkxJU1RFTl9BRERSIiwgIkFDQ0VTU19UT0tFTiIsICJBUElfVE9LRU4iLCAiVE9LRU4iLCAiUFJPWFlfVVJMIiwgIlVQU1RSRUFNX1BST1hZIiwgIkhUVFBTX1BST1hZIiwgIkhUVFBfUFJPWFkiLCAiTERBUF9VU0VSIiwgIlVTRVIiLCAiTERBUF9JRCIsICJMREFQX1BBU1NXT1JEIiwgIlBBU1NXT1JEIiwgIkxPR0lOX1RUTCIsICJVUFNUUkVBTV9USU1FT1VUIiwgIkFVVE9fQ1JFQVRFX0NIQVQifSB7CgkJaWYgXywgb2sgOj0gZW52W2tdOyAhb2sgewoJCQl0LlNldGVudihrLCAiIikKCQl9Cgl9CgljZmcsIGVyciA6PSBsb2FkQ29uZmlnKCkKCWlmIGVyciAhPSBuaWwgewoJCXQuRmF0YWwoZXJyKQoJfQoJcmV0dXJuIGNmZwp9CgpmdW5jIFRlc3RMb2dpbk1vZGVsc0FuZFN0cmVhbSh0ICp0ZXN0aW5nLlQpIHsKCW1vY2sgOj0gbmV3TW9ja1Vwc3RyZWFtKCkKCXVwIDo9IGh0dHB0ZXN0Lk5ld1NlcnZlcihtb2NrLmhhbmRsZXIoKSkKCWRlZmVyIHVwLkNsb3NlKCkKCgljZmcgOj0gdGVzdENvbmZpZyh0LCBtYXBbc3RyaW5nXXN0cmluZ3sKCQkiVVBTVFJFQU1fQkFTRV9VUkwiOiB1cC5VUkwsCgkJIkxEQVBfVVNFUiI6ICAgICAgICAgIjIwMjMwMDAxIiwKCQkiTERBUF9QQVNTV09SRCI6ICAgICAic2VjcmV0IiwKCQkiQUNDRVNTX1RPS0VOIjogICAgICAic2stbG9jYWwiLAoJCSJMT0dJTl9UVEwiOiAgICAgICAgICIzMG0iLAoJfSkKCWEsIGVyciA6PSBuZXdBcHAoY2ZnKQoJaWYgZXJyICE9IG5pbCB7CgkJdC5GYXRhbChlcnIpCgl9CglzcnYgOj0gaHR0cHRlc3QuTmV3U2VydmVyKGEucm91dGVzKCkpCglkZWZlciBzcnYuQ2xvc2UoKQoKCXJlc3AsIGVyciA6PSBodHRwLkdldChzcnYuVVJMICsgIi92MS9tb2RlbHMiKQoJaWYgZXJyICE9IG5pbCB7CgkJdC5GYXRhbChlcnIpCgl9CglyZXNwLkJvZHkuQ2xvc2UoKQoJaWYgcmVzcC5TdGF0dXNDb2RlICE9IGh0dHAuU3RhdHVzVW5hdXRob3JpemVkIHsKCQl0LkZhdGFsZigiZXhwZWN0ZWQgNDAxLCBnb3QgJWQiLCByZXNwLlN0YXR1c0NvZGUpCgl9CgoJcmVxLCBfIDo9IGh0dHAuTmV3UmVxdWVzdChodHRwLk1ldGhvZEdldCwgc3J2LlVSTCsiL3YxL21vZGVscyIsIG5pbCkKCXJlcS5IZWFkZXIuU2V0KCJBdXRob3JpemF0aW9uIiwgIkJlYXJlciBzay1sb2NhbCIpCglyZXNwLCBlcnIgPSBodHRwLkRlZmF1bHRDbGllbnQuRG8ocmVxKQoJaWYgZXJyICE9IG5pbCB7CgkJdC5GYXRhbChlcnIpCgl9Cgl2YXIgbW9kZWxzIHN0cnVjdCB7CgkJT2JqZWN0IHN0cmluZyAgICAgICAgICAgYGpzb246Im9iamVjdCJgCgkJRGF0YSAgIFtdbWFwW3N0cmluZ11hbnkgYGpzb246ImRhdGEiYAoJfQoJXyA9IGpzb24uTmV3RGVjb2RlcihyZXNwLkJvZHkpLkRlY29kZSgmbW9kZWxzKQoJcmVzcC5Cb2R5LkNsb3NlKCkKCWlmIG1vZGVscy5PYmplY3QgIT0gImxpc3QiIHx8IGxlbihtb2RlbHMuRGF0YSkgIT0gMSB8fCBtb2RlbHMuRGF0YVswXVsiaWQiXSAhPSAiRGVlcFNlZWstVjMuMSIgewoJCXQuRmF0YWxmKCJiYWQgbW9kZWxzOiAlK3YiLCBtb2RlbHMpCgl9CglpZiBtb2NrLmxvZ2lucyAhPSAxIHx8IG1vY2subGFzdFVzZXIgIT0gIjIwMjMwMDAxIiB8fCBtb2NrLmxhc3RQYXNzICE9ICJzZWNyZXQiIHsKCQl0LkZhdGFsZigidW5leHBlY3RlZCBsb2dpbiBzdGF0ZTogJSt2IiwgbW9jaykKCX0KCglyZXEsIF8gPSBodHRwLk5ld1JlcXVlc3QoaHR0cC5NZXRob2RQb3N0LCBzcnYuVVJMKyIvdjEvY2hhdC9jb21wbGV0aW9ucyIsIHN0cmluZ3MuTmV3UmVhZGVyKGB7Im1vZGVsIjoiRGVlcFNlZWstVjMuMSIsIm1lc3NhZ2VzIjpbeyJyb2xlIjoidXNlciIsImNvbnRlbnQiOiJoaSJ9XSwic3RyZWFtIjp0cnVlLCJzdHJlYW1fb3B0aW9ucyI6eyJpbmNsdWRlX3VzYWdlIjp0cnVlfX1gKSkKCXJlcS5IZWFkZXIuU2V0KCJBdXRob3JpemF0aW9uIiwgIkJlYXJlciBzay1sb2NhbCIpCglyZXEuSGVhZGVyLlNldCgiQ29udGVudC1UeXBlIiwgImFwcGxpY2F0aW9uL2pzb24iKQoJcmVzcCwgZXJyID0gaHR0cC5EZWZhdWx0Q2xpZW50LkRvKHJlcSkKCWlmIGVyciAhPSBuaWwgewoJCXQuRmF0YWwoZXJyKQoJfQoJcmF3LCBfIDo9IGlvLlJlYWRBbGwocmVzcC5Cb2R5KQoJcmVzcC5Cb2R5LkNsb3NlKCkKCXRleHQgOj0gc3RyaW5nKHJhdykKCWZvciBfLCB3YW50IDo9IHJhbmdlIFtdc3RyaW5ne2Aib2JqZWN0IjoiY2hhdC5jb21wbGV0aW9uLmNodW5rImAsIGAiY29udGVudCI6IkhlbGxvImAsIGAiY29udGVudCI6IiB3b3JsZCJgLCBgImZpbmlzaF9yZWFzb24iOiJzdG9wImAsIGAidXNhZ2UiOmAsICJkYXRhOiBbRE9ORV0ifSB7CgkJaWYgIXN0cmluZ3MuQ29udGFpbnModGV4dCwgd2FudCkgewoJCQl0LkZhdGFsZigic3RyZWFtIG1pc3NpbmcgJXE6XG4lcyIsIHdhbnQsIHRleHQpCgkJfQoJfQoJaWYgbW9jay5sb2dpbnMgIT0gMSB7CgkJdC5GYXRhbGYoImV4cGVjdGVkIGNhY2hlZCB0b2tlbiByZXVzZSwgbG9naW5zPSVkIiwgbW9jay5sb2dpbnMpCgl9Cn0KCmZ1bmMgVGVzdE5vblN0cmVhbUFuZDQwMVJlbG9naW4odCAqdGVzdGluZy5UKSB7Cgltb2NrIDo9IG5ld01vY2tVcHN0cmVhbSgpCgl1cCA6PSBodHRwdGVzdC5OZXdTZXJ2ZXIobW9jay5oYW5kbGVyKCkpCglkZWZlciB1cC5DbG9zZSgpCgljZmcgOj0gdGVzdENvbmZpZyh0LCBtYXBbc3RyaW5nXXN0cmluZ3sKCQkiVVBTVFJFQU1fQkFTRV9VUkwiOiB1cC5VUkwsCgkJIkxEQVBfVVNFUiI6ICAgICAgICAgInUxLHUyIiwKCQkiTERBUF9QQVNTV09SRCI6ICAgICAicDEscDIiLAoJCSJMT0dJTl9UVEwiOiAgICAgICAgICIzMG0iLAoJfSkKCWEsIGVyciA6PSBuZXdBcHAoY2ZnKQoJaWYgZXJyICE9IG5pbCB7CgkJdC5GYXRhbChlcnIpCgl9CglzcnYgOj0gaHR0cHRlc3QuTmV3U2VydmVyKGEucm91dGVzKCkpCglkZWZlciBzcnYuQ2xvc2UoKQoKCWJvZHkgOj0gYHsibW9kZWwiOiJEZWVwU2Vlay1WMy4xIiwibWVzc2FnZXMiOlt7InJvbGUiOiJ1c2VyIiwiY29udGVudCI6ImhpIn1dLCJzdHJlYW0iOmZhbHNlfWAKCXJlc3AsIGVyciA6PSBodHRwLlBvc3Qoc3J2LlVSTCsiL3YxL2NoYXQvY29tcGxldGlvbnMiLCAiYXBwbGljYXRpb24vanNvbiIsIHN0cmluZ3MuTmV3UmVhZGVyKGJvZHkpKQoJaWYgZXJyICE9IG5pbCB7CgkJdC5GYXRhbChlcnIpCgl9Cgl2YXIgb3V0IHN0cnVjdCB7CgkJT2JqZWN0ICBzdHJpbmcgYGpzb246Im9iamVjdCJgCgkJQ2hvaWNlcyBbXXN0cnVjdCB7CgkJCU1lc3NhZ2Ugc3RydWN0IHsKCQkJCUNvbnRlbnQgc3RyaW5nIGBqc29uOiJjb250ZW50ImAKCQkJfSBganNvbjoibWVzc2FnZSJgCgkJfSBganNvbjoiY2hvaWNlcyJgCgl9CglfID0ganNvbi5OZXdEZWNvZGVyKHJlc3AuQm9keSkuRGVjb2RlKCZvdXQpCglyZXNwLkJvZHkuQ2xvc2UoKQoJaWYgb3V0Lk9iamVjdCAhPSAiY2hhdC5jb21wbGV0aW9uIiB8fCBsZW4ob3V0LkNob2ljZXMpICE9IDEgfHwgb3V0LkNob2ljZXNbMF0uTWVzc2FnZS5Db250ZW50ICE9ICJIZWxsbyB3b3JsZCIgewoJCXQuRmF0YWxmKCJiYWQgbm9uLXN0cmVhbSByZXNwb25zZTogJSt2Iiwgb3V0KQoJfQoKCW1vY2subXUuTG9jaygpCgltb2NrLmZvcmNlNDAxID0gdHJ1ZQoJbW9jay5tdS5VbmxvY2soKQoJcmVzcCwgZXJyID0gaHR0cC5HZXQoc3J2LlVSTCArICIvdjEvbW9kZWxzIikKCWlmIGVyciAhPSBuaWwgewoJCXQuRmF0YWwoZXJyKQoJfQoJcmVzcC5Cb2R5LkNsb3NlKCkKCWlmIHJlc3AuU3RhdHVzQ29kZSAhPSBodHRwLlN0YXR1c09LIHsKCQl0LkZhdGFsZigiZXhwZWN0ZWQgcmVsb2dpbiBzdWNjZXNzLCBnb3QgJWQiLCByZXNwLlN0YXR1c0NvZGUpCgl9Cn0KCmZ1bmMgVGVzdFByb3h5VVJMQXBwbGllZCh0ICp0ZXN0aW5nLlQpIHsKCXZhciBzZWVuIGJvb2wKCXZhciBtdSBzeW5jLk11dGV4Cglwcm94eSA6PSBodHRwdGVzdC5OZXdTZXJ2ZXIoaHR0cC5IYW5kbGVyRnVuYyhmdW5jKHcgaHR0cC5SZXNwb25zZVdyaXRlciwgciAqaHR0cC5SZXF1ZXN0KSB7CgkJbXUuTG9jaygpCgkJc2VlbiA9IHRydWUKCQltdS5VbmxvY2soKQoJCXcuSGVhZGVyKCkuU2V0KCJDb250ZW50LVR5cGUiLCAiYXBwbGljYXRpb24vanNvbiIpCgkJXywgXyA9IGlvLldyaXRlU3RyaW5nKHcsIGB7InRva2VuIjoidmFsaWQtdG9rZW4ifWApCgl9KSkKCWRlZmVyIHByb3h5LkNsb3NlKCkKCXB1LCBfIDo9IHVybC5QYXJzZShwcm94eS5VUkwpCgljZmcgOj0gdGVzdENvbmZpZyh0LCBtYXBbc3RyaW5nXXN0cmluZ3sKCQkiVVBTVFJFQU1fQkFTRV9VUkwiOiAiaHR0cDovL3Vwc3RyZWFtLmludmFsaWQiLAoJCSJMREFQX1VTRVIiOiAgICAgICAgICJ1IiwKCQkiTERBUF9QQVNTV09SRCI6ICAgICAicCIsCgkJIlBST1hZX1VSTCI6ICAgICAgICAgcHUuU3RyaW5nKCksCgl9KQoJYSwgZXJyIDo9IG5ld0FwcChjZmcpCglpZiBlcnIgIT0gbmlsIHsKCQl0LkZhdGFsKGVycikKCX0KCV8sIGVyciA9IGEuZG9Mb2dpbihjb250ZXh0LkJhY2tncm91bmQoKSwgYS5hY2NvdW50c1swXSkKCWlmIGVyciAhPSBuaWwgewoJCXQuRmF0YWwoZXJyKQoJfQoJbXUuTG9jaygpCglnb3QgOj0gc2VlbgoJbXUuVW5sb2NrKCkKCWlmICFnb3QgewoJCXQuRmF0YWwoInByb3h5IHdhcyBub3QgdXNlZCIpCgl9Cn0K
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strings"
+	"sync"
+	"testing"
+)
+
+type mockUpstream struct {
+	mu          sync.Mutex
+	logins      int
+	lastUser    string
+	lastPass    string
+	modelsCalls int
+	chatCalls   int
+	newChats    int
+	force401    bool
+}
+
+func newMockUpstream() *mockUpstream { return &mockUpstream{} }
+
+func (m *mockUpstream) handler() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		switch {
+		case r.URL.Path == "/api/v1/auths/ldap" && r.Method == http.MethodPost:
+			var body struct {
+				User     string `json:"user"`
+				Password string `json:"password"`
+			}
+			_ = json.NewDecoder(r.Body).Decode(&body)
+			m.logins++
+			m.lastUser, m.lastPass = body.User, body.Password
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = io.WriteString(w, `{"token":"valid-token"}`)
+		case r.URL.Path == "/api/models":
+			m.modelsCalls++
+			if m.force401 || bearerToken(r.Header.Get("Authorization")) != "valid-token" {
+				w.WriteHeader(http.StatusUnauthorized)
+				_, _ = io.WriteString(w, `{"detail":"unauthorized"}`)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = io.WriteString(w, `[{"id":"DeepSeek-V3.1","name":"DeepSeek-V3.1"}]`)
+		case r.URL.Path == "/api/v1/chats/new":
+			m.newChats++
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = io.WriteString(w, `{"id":"chat-123"}`)
+		case r.URL.Path == "/api/chat/completions":
+			m.chatCalls++
+			body, _ := io.ReadAll(r.Body)
+			if !strings.Contains(string(body), `"chat_id":"chat-123"`) {
+				w.WriteHeader(http.StatusBadRequest)
+				_, _ = io.WriteString(w, `{"detail":"missing chat_id"}`)
+				return
+			}
+			w.Header().Set("Content-Type", "text/event-stream")
+			_, _ = fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"Hello\"}}]}\n\n")
+			_, _ = fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\" world\"}}]}\n\n")
+			_, _ = fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":2,\"completion_tokens\":2,\"total_tokens\":4}}\n\n")
+			_, _ = fmt.Fprint(w, "data: [DONE]\n\n")
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	})
+}
+
+func testConfig(t *testing.T, env map[string]string) config {
+	t.Helper()
+	for k, v := range env {
+		t.Setenv(k, v)
+	}
+	for _, k := range []string{"UPSTREAM_BASE_URL", "LISTEN_ADDR", "ACCESS_TOKEN", "API_TOKEN", "TOKEN", "PROXY_URL", "UPSTREAM_PROXY", "HTTPS_PROXY", "HTTP_PROXY", "LDAP_USER", "USER", "LDAP_ID", "LDAP_PASSWORD", "PASSWORD", "LOGIN_TTL", "UPSTREAM_TIMEOUT", "AUTO_CREATE_CHAT"} {
+		if _, ok := env[k]; !ok {
+			t.Setenv(k, "")
+		}
+	}
+	cfg, err := loadConfig()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return cfg
+}
+
+func TestLoginModelsAndStream(t *testing.T) {
+	mock := newMockUpstream()
+	up := httptest.NewServer(mock.handler())
+	defer up.Close()
+
+	cfg := testConfig(t, map[string]string{
+		"UPSTREAM_BASE_URL": up.URL,
+		"LDAP_USER":         "20230001",
+		"LDAP_PASSWORD":     "secret",
+		"ACCESS_TOKEN":      "sk-local",
+		"LOGIN_TTL":         "30m",
+	})
+	a, err := newApp(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(a.routes())
+	defer srv.Close()
+
+	resp, err := http.Get(srv.URL + "/v1/models")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("expected 401, got %d", resp.StatusCode)
+	}
+
+	req, _ := http.NewRequest(http.MethodGet, srv.URL+"/v1/models", nil)
+	req.Header.Set("Authorization", "Bearer sk-local")
+	resp, err = http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var models struct {
+		Object string           `json:"object"`
+		Data   []map[string]any `json:"data"`
+	}
+	_ = json.NewDecoder(resp.Body).Decode(&models)
+	resp.Body.Close()
+	if models.Object != "list" || len(models.Data) != 1 || models.Data[0]["id"] != "DeepSeek-V3.1" {
+		t.Fatalf("bad models: %+v", models)
+	}
+	if mock.logins != 1 || mock.lastUser != "20230001" || mock.lastPass != "secret" {
+		t.Fatalf("unexpected login state: %+v", mock)
+	}
+
+	req, _ = http.NewRequest(http.MethodPost, srv.URL+"/v1/chat/completions", strings.NewReader(`{"model":"DeepSeek-V3.1","messages":[{"role":"user","content":"hi"}],"stream":true,"stream_options":{"include_usage":true}}`))
+	req.Header.Set("Authorization", "Bearer sk-local")
+	req.Header.Set("Content-Type", "application/json")
+	resp, err = http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	text := string(raw)
+	for _, want := range []string{`"object":"chat.completion.chunk"`, `"content":"Hello"`, `"content":" world"`, `"finish_reason":"stop"`, `"usage":`, "data: [DONE]"} {
+		if !strings.Contains(text, want) {
+			t.Fatalf("stream missing %q:\n%s", want, text)
+		}
+	}
+	if mock.logins != 1 {
+		t.Fatalf("expected cached token reuse, logins=%d", mock.logins)
+	}
+}
+
+func TestNonStreamAnd401Relogin(t *testing.T) {
+	mock := newMockUpstream()
+	up := httptest.NewServer(mock.handler())
+	defer up.Close()
+	cfg := testConfig(t, map[string]string{
+		"UPSTREAM_BASE_URL": up.URL,
+		"LDAP_USER":         "u1,u2",
+		"LDAP_PASSWORD":     "p1,p2",
+		"LOGIN_TTL":         "30m",
+	})
+	a, err := newApp(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := httptest.NewServer(a.routes())
+	defer srv.Close()
+
+	body := `{"model":"DeepSeek-V3.1","messages":[{"role":"user","content":"hi"}],"stream":false}`
+	resp, err := http.Post(srv.URL+"/v1/chat/completions", "application/json", strings.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out struct {
+		Object  string `json:"object"`
+		Choices []struct {
+			Message struct {
+				Content string `json:"content"`
+			} `json:"message"`
+		} `json:"choices"`
+	}
+	_ = json.NewDecoder(resp.Body).Decode(&out)
+	resp.Body.Close()
+	if out.Object != "chat.completion" || len(out.Choices) != 1 || out.Choices[0].Message.Content != "Hello world" {
+		t.Fatalf("bad non-stream response: %+v", out)
+	}
+
+	mock.mu.Lock()
+	mock.force401 = true
+	mock.mu.Unlock()
+	resp, err = http.Get(srv.URL + "/v1/models")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("expected relogin success, got %d", resp.StatusCode)
+	}
+}
+
+func TestProxyURLApplied(t *testing.T) {
+	var seen bool
+	var mu sync.Mutex
+	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		seen = true
+		mu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"token":"valid-token"}`)
+	}))
+	defer proxy.Close()
+	pu, _ := url.Parse(proxy.URL)
+	cfg := testConfig(t, map[string]string{
+		"UPSTREAM_BASE_URL": "http://upstream.invalid",
+		"LDAP_USER":         "u",
+		"LDAP_PASSWORD":     "p",
+		"PROXY_URL":         pu.String(),
+	})
+	a, err := newApp(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = a.doLogin(context.Background(), a.accounts[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	mu.Lock()
+	got := seen
+	mu.Unlock()
+	if !got {
+		t.Fatal("proxy was not used")
+	}
+}

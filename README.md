@@ -103,7 +103,7 @@ docker run -d --name shou2api \
 禁止本地编译：所有二进制与 Docker 镜像均由 `.github/workflows/release.yml` 在 GitHub Actions 中构建。
 
 - 推送 `v*` tag 或手动触发 workflow 即发布 GitHub Release
-- 产物：`shou-openwebui2api_<version>_linux_amd64.tar.gz`、`..._linux_arm64.tar.gz`、`..._windows_amd64.zip`、`checksums.txt`
+- 产物：`shou-openwebui2api_linux_amd64.tar.gz`、`shou-openwebui2api_linux_arm64.tar.gz`、`shou-openwebui2api_windows_amd64.zip`、`checksums.txt`
 - 同时推送多架构镜像到 GHCR：`ghcr.io/<owner>/shou-openwebui2api:<tag>` 与 `:latest`
 - 本仓库为私有仓库，Release 与 GHCR 镜像仅对有权限的账号可见
 

@@ -3,6 +3,7 @@
 上海海洋大学定制版 Open WebUI 0.14.0 的 OpenAI 兼容反向代理。
 
 - 自动完成统一身份认证 LDAP 登录（`POST /api/v1/auths/ldap`），维护并自动刷新 JWT
+- 模拟官方网页端：后台维护 Socket.IO 网页会话（`user-join`）并附带浏览器同源头，满足上游“普通用户仅限通过平台网页使用”的限制
 - 提供 OpenAI Chat Completions API（`/v1/chat/completions`，支持 SSE 流式、非流式、`stream_options.include_usage`、取消生成）
 - 支持上游 HTTP/SOCKS5 代理、可选访问 Token、可选多账号轮询
 - 提供 Docker 镜像（linux/amd64 + linux/arm64 + linux/arm/v7）与 GitHub Release 二进制
@@ -13,6 +14,7 @@
 OpenAI 客户端 ──Bearer <可选 ACCESS_TOKEN>──> 本代理 ──Bearer <自动刷新的 LDAP JWT>──> https://chat.shou.edu.cn
                                                     │
                                                     ├─ POST /api/v1/auths/ldap   {"user":"<工号>","password":"<密码>"}
+                                                    ├─ WSS  /ws/socket.io/       40{"token":JWT} → 42["user-join",{"auth":{"token":JWT}}]
                                                     ├─ GET  /api/models
                                                     └─ POST /api/chat/completions (无状态模式, SSE)
 ```
@@ -25,6 +27,15 @@ data: [DONE]
 ```
 
 代理将其转换为标准 OpenAI SSE 块（`chat.completion.chunk`，含 `index`、`finish_reason`、`usage`），并支持按客户端 `stream_options.include_usage` 在末尾附加 usage 块。
+
+### 网页会话模拟
+
+上游网关对普通用户账号（role=user）的接口调用有额外校验，仅靠 `Authorization: Bearer <JWT>` 会返回 403：
+
+- `{"detail":"普通用户仅限通过平台网页使用，请刷新页面或重新登录。"}`：请求必须同时携带 `Cookie: token=<JWT>` 以及同源标记（`Origin` / `Referer` / `Sec-Fetch-Site: same-origin` 之一），并带浏览器 `User-Agent`。
+- `{"detail":"网页会话已断开，请刷新页面后重试。"}`：该 JWT 还必须在 `/ws/socket.io/?EIO=4&transport=websocket` 上有活跃的 Socket.IO 会话——连接后发送 `40{"token":"<JWT>"}`，收到 `40{"sid":...}` 后发送 `42["user-join",{"auth":{"token":"<JWT>"}}]`。
+
+本代理用 Go 标准库实现了一个最小 WebSocket / Engine.IO 客户端（`ws.go`）：每次登录后为账号在后台建立该会话并自动重连（指数退避），JWT 刷新时重建会话；聊天请求会先等待会话就绪。所有发往上游的业务请求都会附带上述 Cookie 与浏览器同源头。对 OpenAI 客户端完全透明。
 
 ## 环境变量
 

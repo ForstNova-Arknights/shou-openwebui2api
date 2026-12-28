@@ -1,10 +1,13 @@
 package main
 
 import (
+	"bufio"
 	"context"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -22,12 +25,31 @@ type mockUpstream struct {
 	chatCalls   int
 	newChats    int
 	force401    int
+
+	// webSessions tracks tokens that completed the Socket.IO "user-join"
+	// handshake; the real upstream rejects chat requests without one.
+	webSessions map[string]bool
 }
 
-func newMockUpstream() *mockUpstream { return &mockUpstream{} }
+func newMockUpstream() *mockUpstream {
+	return &mockUpstream{webSessions: map[string]bool{}}
+}
+
+// mockWebHeadersOK mirrors the upstream gateway rule: regular users must send
+// the token cookie plus a same-origin marker on every API request.
+func mockWebHeadersOK(r *http.Request, tok string) bool {
+	if tok == "" || r.Header.Get("Cookie") != "token="+tok {
+		return false
+	}
+	return r.Header.Get("Origin") != "" || r.Header.Get("Referer") != "" || r.Header.Get("Sec-Fetch-Site") == "same-origin"
+}
 
 func (m *mockUpstream) handler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/ws/socket.io/" && strings.EqualFold(r.Header.Get("Upgrade"), "websocket") {
+			m.serveWS(w, r)
+			return
+		}
 		m.mu.Lock()
 		defer m.mu.Unlock()
 		switch {
@@ -43,9 +65,15 @@ func (m *mockUpstream) handler() http.Handler {
 			_, _ = io.WriteString(w, `{"token":"valid-token"}`)
 		case r.URL.Path == "/api/models":
 			m.modelsCalls++
-			if (m.force401 > 0 && m.modelsCalls == m.force401) || bearerToken(r.Header.Get("Authorization")) != "valid-token" {
+			tok := bearerToken(r.Header.Get("Authorization"))
+			if (m.force401 > 0 && m.modelsCalls == m.force401) || tok != "valid-token" {
 				w.WriteHeader(http.StatusUnauthorized)
 				_, _ = io.WriteString(w, `{"detail":"unauthorized"}`)
+				return
+			}
+			if !mockWebHeadersOK(r, tok) {
+				w.WriteHeader(http.StatusForbidden)
+				_, _ = io.WriteString(w, `{"detail":"普通用户仅限通过平台网页使用，请刷新页面或重新登录。"}`)
 				return
 			}
 			w.Header().Set("Content-Type", "application/json")
@@ -57,6 +85,17 @@ func (m *mockUpstream) handler() http.Handler {
 		case r.URL.Path == "/api/chat/completions":
 			m.chatCalls++
 			body, _ := io.ReadAll(r.Body)
+			tok := bearerToken(r.Header.Get("Authorization"))
+			if !mockWebHeadersOK(r, tok) {
+				w.WriteHeader(http.StatusForbidden)
+				_, _ = io.WriteString(w, `{"detail":"普通用户仅限通过平台网页使用，请刷新页面或重新登录。"}`)
+				return
+			}
+			if !m.webSessions[tok] {
+				w.WriteHeader(http.StatusForbidden)
+				_, _ = io.WriteString(w, `{"detail":"网页会话已断开，请刷新页面后重试。"}`)
+				return
+			}
 			if strings.Contains(string(body), `"chat_id"`) {
 				w.WriteHeader(http.StatusBadRequest)
 				_, _ = io.WriteString(w, `{"detail":"chat_id must not be sent"}`)
@@ -83,6 +122,135 @@ func (m *mockUpstream) handler() http.Handler {
 			w.WriteHeader(http.StatusNotFound)
 		}
 	})
+}
+
+// serveWS is a tiny Engine.IO/Socket.IO-over-WebSocket server used by the mock
+// upstream: it answers the Engine.IO handshake, accepts the namespace connect
+// with the token and marks the token as having an active web session once the
+// client emits "user-join".
+func (m *mockUpstream) serveWS(w http.ResponseWriter, r *http.Request) {
+	if r.Header.Get("Origin") == "" || r.Header.Get("Sec-WebSocket-Key") == "" {
+		w.WriteHeader(http.StatusForbidden)
+		return
+	}
+	hj, ok := w.(http.Hijacker)
+	if !ok {
+		http.Error(w, "hijacking not supported", http.StatusInternalServerError)
+		return
+	}
+	conn, rw, err := hj.Hijack()
+	if err != nil {
+		return
+	}
+	defer conn.Close()
+	_, _ = fmt.Fprintf(rw, "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: %s\r\n\r\n", wsAccept(r.Header.Get("Sec-WebSocket-Key")))
+	if err := rw.Flush(); err != nil {
+		return
+	}
+	if err := wsServerWrite(conn, `0{"sid":"mock","upgrades":[],"pingInterval":25000,"pingTimeout":20000}`); err != nil {
+		return
+	}
+	token := ""
+	joined := false
+	defer func() {
+		if joined {
+			m.mu.Lock()
+			delete(m.webSessions, token)
+			m.mu.Unlock()
+		}
+	}()
+	for {
+		op, payload, err := wsServerRead(rw.Reader)
+		if err != nil || op == 0x8 {
+			return
+		}
+		if op != 0x1 {
+			continue
+		}
+		msg := string(payload)
+		switch {
+		case strings.HasPrefix(msg, "40"):
+			var auth struct {
+				Token string `json:"token"`
+			}
+			_ = json.Unmarshal([]byte(msg[2:]), &auth)
+			token = auth.Token
+			if err := wsServerWrite(conn, `40{"sid":"mock-socket"}`); err != nil {
+				return
+			}
+		case strings.HasPrefix(msg, "42") && strings.Contains(msg, `"user-join"`):
+			m.mu.Lock()
+			m.webSessions[token] = true
+			m.mu.Unlock()
+			joined = true
+		}
+	}
+}
+
+func wsServerWrite(conn net.Conn, text string) error {
+	payload := []byte(text)
+	var header []byte
+	switch {
+	case len(payload) < 126:
+		header = []byte{0x81, byte(len(payload))}
+	case len(payload) < 65536:
+		header = []byte{0x81, 126, byte(len(payload) >> 8), byte(len(payload))}
+	default:
+		header = make([]byte, 10)
+		header[0], header[1] = 0x81, 127
+		binary.BigEndian.PutUint64(header[2:], uint64(len(payload)))
+	}
+	if _, err := conn.Write(header); err != nil {
+		return err
+	}
+	_, err := conn.Write(payload)
+	return err
+}
+
+func wsServerRead(r *bufio.Reader) (byte, []byte, error) {
+	var h [2]byte
+	if _, err := io.ReadFull(r, h[:]); err != nil {
+		return 0, nil, err
+	}
+	op := h[0] & 0x0f
+	masked := h[1]&0x80 != 0
+	n := int(h[1] & 0x7f)
+	switch n {
+	case 126:
+		var b [2]byte
+		if _, err := io.ReadFull(r, b[:]); err != nil {
+			return 0, nil, err
+		}
+		n = int(binary.BigEndian.Uint16(b[:]))
+	case 127:
+		var b [8]byte
+		if _, err := io.ReadFull(r, b[:]); err != nil {
+			return 0, nil, err
+		}
+		n = int(binary.BigEndian.Uint64(b[:]))
+	}
+	var mask [4]byte
+	if masked {
+		if _, err := io.ReadFull(r, mask[:]); err != nil {
+			return 0, nil, err
+		}
+	}
+	payload := make([]byte, n)
+	if _, err := io.ReadFull(r, payload); err != nil {
+		return 0, nil, err
+	}
+	if masked {
+		for i := range payload {
+			payload[i] ^= mask[i%4]
+		}
+	}
+	return op, payload, nil
+}
+
+func stopAppSessions(a *app) {
+	for _, acc := range a.accounts {
+		acc.stopWebSession()
+	}
 }
 
 func testConfig(t *testing.T, env map[string]string) config {
@@ -118,6 +286,7 @@ func TestLoginModelsAndStream(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer stopAppSessions(a)
 	srv := httptest.NewServer(a.routes())
 	defer srv.Close()
 
@@ -186,6 +355,7 @@ func TestNonStreamAnd401Relogin(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer stopAppSessions(a)
 	srv := httptest.NewServer(a.routes())
 	defer srv.Close()
 

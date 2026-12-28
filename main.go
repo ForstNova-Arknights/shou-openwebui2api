@@ -30,6 +30,13 @@ type account struct {
 	expire   time.Time
 	mu       sync.Mutex
 	inflight *singleflight
+
+	// webMu guards the background Socket.IO "web session" that the upstream
+	// requires before it accepts chat requests from a regular user account.
+	webMu     sync.Mutex
+	webCancel context.CancelFunc
+	webToken  string
+	webReady  chan struct{}
 }
 
 type singleflight struct {
@@ -58,6 +65,7 @@ func (a *account) clearToken() {
 	a.token = ""
 	a.expire = time.Time{}
 	a.mu.Unlock()
+	a.stopWebSession()
 }
 
 type app struct {
@@ -326,6 +334,7 @@ func (a *app) ensureToken(ctx context.Context, preferred *account, force bool, f
 	for _, acc := range order {
 		tok, err := a.login(ctx, acc, force)
 		if err == nil {
+			a.startWebSession(acc, tok)
 			return acc, tok, nil
 		}
 		acc.clearToken()
@@ -345,7 +354,7 @@ func (a *app) upstream(ctx context.Context, method, path string, body []byte, ac
 		if err != nil {
 			return nil, acc, err
 		}
-		req.Header.Set("Authorization", "Bearer "+token)
+		a.setWebHeaders(req, token)
 		if body != nil {
 			req.Header.Set("Content-Type", "application/json")
 		}
@@ -361,6 +370,7 @@ func (a *app) upstream(ctx context.Context, method, path string, body []byte, ac
 				return nil, acc, fmt.Errorf("upstream 401 and re-login failed: %w", err)
 			}
 			acc, token = nextAcc, nextTok
+			a.waitWebReady(ctx, acc, token)
 			continue
 		}
 		return resp, acc, nil
@@ -415,11 +425,14 @@ func (a *app) handleModels(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx := r.Context()
 	acc := a.nextAccount()
-	_, tok, err := a.ensureToken(ctx, acc, false, nil)
+	acc, tok, err := a.ensureToken(ctx, acc, false, nil)
 	if err != nil {
 		writeError(w, http.StatusBadGateway, err.Error())
 		return
 	}
+	// The upstream rejects chat requests until the web session (Socket.IO
+	// "user-join") for this token is online.
+	a.waitWebReady(ctx, acc, tok)
 	resp, _, err := a.upstream(ctx, http.MethodGet, "/api/models", nil, acc, tok)
 	if err != nil {
 		writeError(w, http.StatusBadGateway, err.Error())
@@ -939,7 +952,7 @@ func (a *app) cancelRun(ctx context.Context, acc *account, tok, chatID string) {
 	if err != nil {
 		return
 	}
-	req.Header.Set("Authorization", "Bearer "+tok)
+	a.setWebHeaders(req, tok)
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := a.client.Do(req)
 	if err == nil {

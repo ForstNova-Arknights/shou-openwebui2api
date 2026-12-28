@@ -31,6 +31,7 @@ import (
 const (
 	browserUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 	webReadyTimeout  = 10 * time.Second
+	webJoinGrace     = 300 * time.Millisecond
 	wsWriteTimeout   = 15 * time.Second
 	wsReadTimeout    = 75 * time.Second
 )
@@ -78,6 +79,21 @@ func (a *app) startWebSession(acc *account, token string) {
 	acc.webCancel = cancel
 	acc.webReady = ready
 	go a.webSessionLoop(ctx, acc, token, ready)
+}
+
+// restartWebSession drops the current web session and joins again, used when
+// the upstream reports that the web session is gone.
+func (a *app) restartWebSession(acc *account, token string) {
+	acc.webMu.Lock()
+	cancel := acc.webCancel
+	acc.webCancel = nil
+	acc.webToken = ""
+	acc.webReady = nil
+	acc.webMu.Unlock()
+	if cancel != nil {
+		cancel()
+	}
+	a.startWebSession(acc, token)
 }
 
 // waitWebReady blocks until the account's web session has joined, so chat
@@ -203,6 +219,15 @@ func (a *app) runWebSession(ctx context.Context, acc *account, token string, rea
 						evt, _ := json.Marshal([]any{"user-join", map[string]any{"auth": map[string]string{"token": token}}})
 						if err := ws.WriteText("42" + string(evt)); err != nil {
 							return joined, err
+						}
+						// Give the upstream a moment to register the web session
+						// before an HTTP request starts relying on it.
+						timer := time.NewTimer(webJoinGrace)
+						select {
+						case <-ctx.Done():
+							timer.Stop()
+							return joined, ctx.Err()
+						case <-timer.C:
 						}
 						joined = true
 						a.logger.Info("web session joined", "user", acc.User)

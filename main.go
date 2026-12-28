@@ -870,12 +870,19 @@ func (a *app) serveStream(w http.ResponseWriter, r *http.Request, resp *http.Res
 		return true
 	}
 
-	if !writeChunk(map[string]any{
-		"index":         0,
-		"delta":         map[string]any{"role": "assistant", "content": ""},
-		"finish_reason": nil,
-	}, nil) {
-		return
+	// The role chunk is deferred until the first upstream chunk arrives so that
+	// every chunk (including the role chunk) shares the upstream response id.
+	roleSent := false
+	sendRole := func() bool {
+		if roleSent {
+			return true
+		}
+		roleSent = true
+		return writeChunk(map[string]any{
+			"index":         0,
+			"delta":         map[string]any{"role": "assistant", "content": ""},
+			"finish_reason": nil,
+		}, nil)
 	}
 
 	scanner := bufio.NewScanner(resp.Body)
@@ -907,6 +914,9 @@ func (a *app) serveStream(w http.ResponseWriter, r *http.Request, resp *http.Res
 		if chunk.Usage != nil {
 			usage = chunk.Usage
 		}
+		if !sendRole() {
+			return
+		}
 		if think := chunk.deltaReasoning(); think != "" {
 			if !writeChunk(map[string]any{
 				"index":         0,
@@ -928,6 +938,9 @@ func (a *app) serveStream(w http.ResponseWriter, r *http.Request, resp *http.Res
 		if fr := chunk.finishReason(); fr != "" {
 			finish = fr
 		}
+	}
+	if !sendRole() {
+		return
 	}
 	writeChunk(map[string]any{
 		"index":         0,

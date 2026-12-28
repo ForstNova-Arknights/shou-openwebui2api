@@ -578,9 +578,28 @@ func (a *app) handleChatCompletions(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	resp, acc, err := a.upstream(ctx, http.MethodPost, "/api/chat/completions", payload, acc, tok)
-	if err != nil {
-		writeError(w, http.StatusBadGateway, err.Error())
+	var resp *http.Response
+	for attempt := 0; attempt < 2; attempt++ {
+		resp, acc, err = a.upstream(ctx, http.MethodPost, "/api/chat/completions", payload, acc, tok)
+		if err != nil {
+			writeError(w, http.StatusBadGateway, err.Error())
+			return
+		}
+		if t := acc.validToken(); t != "" {
+			tok = t
+		}
+		if resp.StatusCode != http.StatusForbidden {
+			break
+		}
+		rawErr, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
+		resp.Body.Close()
+		if attempt == 0 && strings.Contains(string(rawErr), "网页会话") {
+			// The upstream dropped our web session; reconnect and retry once.
+			a.restartWebSession(acc, tok)
+			a.waitWebReady(ctx, acc, tok)
+			continue
+		}
+		writeUpstreamError(w, http.StatusForbidden, rawErr)
 		return
 	}
 	defer resp.Body.Close()

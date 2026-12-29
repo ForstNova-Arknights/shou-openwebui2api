@@ -5,6 +5,7 @@
 - 自动完成统一身份认证 LDAP 登录（`POST /api/v1/auths/ldap`），维护并自动刷新 JWT
 - 模拟官方网页端：后台维护 Socket.IO 网页会话（`user-join`）并附带浏览器同源头，满足上游“普通用户仅限通过平台网页使用”的限制
 - 提供 OpenAI Chat Completions API（`/v1/chat/completions`，支持 SSE 流式、非流式、`stream_options.include_usage`、取消生成）
+- 支持 OpenAI 原生 Function Calling：`tools` / `tool_choice` / `parallel_tool_calls` / `response_format` 透传给上游，`tool_calls` 增量与 `finish_reason: "tool_calls"` 原样返回（流式与非流式均可，多轮 `role: "tool"` 消息同样透传）
 - 支持上游 HTTP/SOCKS5 代理、可选访问 Token、可选多账号轮询
 - 提供 Docker 镜像（linux/amd64 + linux/arm64 + linux/arm/v7）与 GitHub Release 二进制
 
@@ -101,6 +102,7 @@ docker run -d --name shou2api \
 - `temperature` / `top_p` / `max_tokens` / `stop` / `presence_penalty` / `frequency_penalty` / `seed` 映射到 Open WebUI `params`
 - 本代理始终以无状态模式调用上游（不创建、不传递 `chat_id`）；多轮对话由客户端每次携带完整 `messages`。上游带 `chat_id` 的“已保存会话”模式改为通过 Socket.IO 推送，HTTP 响应只有 `null`，不适合纯 API 代理
 - 上游的思考过程（`delta.reasoning`）以 DeepSeek 兼容的 `delta.reasoning_content` 字段单独输出，不会混入 `content`；非流式响应在 `message.reasoning_content` 中返回
+- 原生 Function Calling：请求中的 `tools`、`tool_choice`、`parallel_tool_calls`、`response_format` 会原样转发给上游（上游 Open WebUI 本身接受 OpenAI 格式的 tools，并按 OpenAI 形状返回 `tool_calls` 增量）。流式响应里 `delta.tool_calls` 分片（`index` / `id` / `type` / `function.name` / `function.arguments`）原样透传，结束块 `finish_reason` 为 `tool_calls`；非流式响应会把分片拼装为 `message.tool_calls` 数组，且当没有正文时 `message.content` 为 `null`。客户端随后发送的 `assistant`（含 `tool_calls`）与 `role: "tool"` 消息也会原样转发，多轮工具调用可直接工作
 
 ### `POST /v1/chats/{chat_id}/runs/cancel` 与 `DELETE /v1/chats/{chat_id}/runs/{run_id}`
 

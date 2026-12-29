@@ -17,14 +17,15 @@ import (
 )
 
 type mockUpstream struct {
-	mu          sync.Mutex
-	logins      int
-	lastUser    string
-	lastPass    string
-	modelsCalls int
-	chatCalls   int
-	newChats    int
-	force401    int
+	mu           sync.Mutex
+	logins       int
+	lastUser     string
+	lastPass     string
+	modelsCalls  int
+	chatCalls    int
+	newChats     int
+	force401     int
+	lastChatBody []byte
 
 	// webSessions tracks tokens that completed the Socket.IO "user-join"
 	// handshake; the real upstream rejects chat requests without one.
@@ -85,6 +86,7 @@ func (m *mockUpstream) handler() http.Handler {
 		case r.URL.Path == "/api/chat/completions":
 			m.chatCalls++
 			body, _ := io.ReadAll(r.Body)
+			m.lastChatBody = append([]byte(nil), body...)
 			tok := bearerToken(r.Header.Get("Authorization"))
 			if !mockWebHeadersOK(r, tok) {
 				w.WriteHeader(http.StatusForbidden)
@@ -102,9 +104,24 @@ func (m *mockUpstream) handler() http.Handler {
 				return
 			}
 			var req struct {
-				Stream *bool `json:"stream"`
+				Stream *bool           `json:"stream"`
+				Tools  json.RawMessage `json:"tools"`
 			}
 			_ = json.Unmarshal(body, &req)
+			if len(req.Tools) > 0 {
+				w.Header().Set("Content-Type", "text/event-stream")
+				for _, line := range []string{
+					`{"id":"chatcmpl-tool-up","choices":[{"delta":{"role":"assistant","content":""}}]}`,
+					`{"id":"chatcmpl-tool-up","choices":[{"delta":{"tool_calls":[{"id":"call_abc","type":"function","index":0,"function":{"name":"get_weather"}}]}}]}`,
+					`{"id":"chatcmpl-tool-up","choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{\"city\":"}}]}}]}`,
+					`{"id":"chatcmpl-tool-up","choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"\"Beijing\"}"}}]}}]}`,
+					`{"id":"chatcmpl-tool-up","choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":""}}]},"finish_reason":"tool_calls"}]}`,
+				} {
+					_, _ = fmt.Fprintf(w, "data: %s\n\n", line)
+				}
+				_, _ = fmt.Fprint(w, "data: [DONE]\n\n")
+				return
+			}
 			if req.Stream != nil && !*req.Stream {
 				// The real upstream answers stream:false with plain JSON using
 				// `message.reasoning`; the proxy must not depend on that shape.
@@ -427,5 +444,120 @@ func TestProxyURLApplied(t *testing.T) {
 	mu.Unlock()
 	if !got {
 		t.Fatal("proxy was not used")
+	}
+}
+
+func TestToolCallsPassthrough(t *testing.T) {
+	mock := newMockUpstream()
+	up := httptest.NewServer(mock.handler())
+	defer up.Close()
+	cfg := testConfig(t, map[string]string{
+		"UPSTREAM_BASE_URL": up.URL,
+		"LDAP_USER":         "u1",
+		"LDAP_PASSWORD":     "p1",
+		"LOGIN_TTL":         "30m",
+	})
+	a, err := newApp(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stopAppSessions(a)
+	srv := httptest.NewServer(a.routes())
+	defer srv.Close()
+
+	tools := `"tools":[{"type":"function","function":{"name":"get_weather","parameters":{"type":"object","properties":{"city":{"type":"string"}}}}}],"tool_choice":"auto"`
+	body := `{"model":"DeepSeek-V3.1","messages":[{"role":"user","content":"weather?"}],"stream":true,` + tools + `}`
+	resp, err := http.Post(srv.URL+"/v1/chat/completions", "application/json", strings.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	text := string(raw)
+	var gotName, gotArgs, gotFinish, gotID string
+	for _, line := range strings.Split(text, "\n") {
+		if !strings.HasPrefix(line, "data: ") || line == "data: [DONE]" {
+			continue
+		}
+		var ch struct {
+			ID      string `json:"id"`
+			Choices []struct {
+				Delta struct {
+					ToolCalls []struct {
+						ID       string `json:"id"`
+						Type     string `json:"type"`
+						Function struct {
+							Name      string `json:"name"`
+							Arguments string `json:"arguments"`
+						} `json:"function"`
+					} `json:"tool_calls"`
+				} `json:"delta"`
+				FinishReason *string `json:"finish_reason"`
+			} `json:"choices"`
+		}
+		if err := json.Unmarshal([]byte(strings.TrimPrefix(line, "data: ")), &ch); err != nil {
+			t.Fatalf("bad chunk %q: %v", line, err)
+		}
+		gotID = ch.ID
+		for _, c := range ch.Choices {
+			for _, tc := range c.Delta.ToolCalls {
+				if tc.ID != "" {
+					gotName = tc.ID + "|" + tc.Type
+				}
+				gotName = gotName + "|" + tc.Function.Name
+				gotArgs += tc.Function.Arguments
+			}
+			if c.FinishReason != nil {
+				gotFinish = *c.FinishReason
+			}
+		}
+	}
+	if !strings.Contains(gotName, "call_abc|function|get_weather") || gotArgs != `{"city":"Beijing"}` || gotFinish != "tool_calls" || gotID != "chatcmpl-tool-up" {
+		t.Fatalf("bad streamed tool calls: id=%q name=%q args=%q finish=%q\n%s", gotID, gotName, gotArgs, gotFinish, text)
+	}
+	mock.mu.Lock()
+	sent := string(mock.lastChatBody)
+	mock.mu.Unlock()
+	if !strings.Contains(sent, `"get_weather"`) || !strings.Contains(sent, `"tool_choice":"auto"`) {
+		t.Fatalf("tools were not forwarded upstream: %s", sent)
+	}
+
+	body2 := `{"model":"DeepSeek-V3.1","messages":[{"role":"user","content":"weather?"},{"role":"assistant","content":null,"tool_calls":[{"id":"call_abc","type":"function","function":{"name":"get_weather","arguments":"{\"city\":\"Beijing\"}"}}]},{"role":"tool","tool_call_id":"call_abc","content":"sunny"}],"stream":false,` + tools + `}`
+	resp, err = http.Post(srv.URL+"/v1/chat/completions", "application/json", strings.NewReader(body2))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out struct {
+		Choices []struct {
+			FinishReason string `json:"finish_reason"`
+			Message      struct {
+				Content   *string `json:"content"`
+				ToolCalls []struct {
+					ID       string `json:"id"`
+					Type     string `json:"type"`
+					Function struct {
+						Name      string `json:"name"`
+						Arguments string `json:"arguments"`
+					} `json:"function"`
+				} `json:"tool_calls"`
+			} `json:"message"`
+		} `json:"choices"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if len(out.Choices) != 1 || out.Choices[0].FinishReason != "tool_calls" {
+		t.Fatalf("bad non-stream tool response: %+v", out)
+	}
+	msg := out.Choices[0].Message
+	if msg.Content != nil || len(msg.ToolCalls) != 1 || msg.ToolCalls[0].ID != "call_abc" || msg.ToolCalls[0].Type != "function" || msg.ToolCalls[0].Function.Name != "get_weather" || msg.ToolCalls[0].Function.Arguments != `{"city":"Beijing"}` {
+		t.Fatalf("bad non-stream tool message: %+v", msg)
+	}
+	mock.mu.Lock()
+	sent = string(mock.lastChatBody)
+	mock.mu.Unlock()
+	if !strings.Contains(sent, `"role":"tool"`) || !strings.Contains(sent, `"tool_call_id":"call_abc"`) {
+		t.Fatalf("tool result messages were not forwarded: %s", sent)
 	}
 }

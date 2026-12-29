@@ -531,6 +531,13 @@ type chatRequest struct {
 	FrequencyPenalty *float64        `json:"frequency_penalty"`
 	Seed             *int            `json:"seed"`
 	Params           json.RawMessage `json:"params"`
+
+	// Native function calling (OpenAI tools format) is passed through to the
+	// upstream as-is; the upstream returns OpenAI-shaped tool_calls deltas.
+	Tools             json.RawMessage `json:"tools"`
+	ToolChoice        json.RawMessage `json:"tool_choice"`
+	ParallelToolCalls *bool           `json:"parallel_tool_calls"`
+	ResponseFormat    json.RawMessage `json:"response_format"`
 }
 
 func (a *app) handleChatCompletions(w http.ResponseWriter, r *http.Request) {
@@ -671,6 +678,18 @@ func buildUpstreamPayload(req chatRequest, stream bool, chatID string) ([]byte, 
 	if len(params) > 0 {
 		out["params"] = params
 	}
+	if len(req.Tools) > 0 && string(req.Tools) != "null" {
+		out["tools"] = json.RawMessage(req.Tools)
+	}
+	if len(req.ToolChoice) > 0 && string(req.ToolChoice) != "null" {
+		out["tool_choice"] = json.RawMessage(req.ToolChoice)
+	}
+	if req.ParallelToolCalls != nil {
+		out["parallel_tool_calls"] = *req.ParallelToolCalls
+	}
+	if len(req.ResponseFormat) > 0 && string(req.ResponseFormat) != "null" {
+		out["response_format"] = json.RawMessage(req.ResponseFormat)
+	}
 	return json.Marshal(out)
 }
 
@@ -680,10 +699,11 @@ type upstreamChunk struct {
 	Choices []struct {
 		Index int `json:"index"`
 		Delta struct {
-			Content          string `json:"content"`
-			Reasoning        string `json:"reasoning"`
-			ReasoningContent string `json:"reasoning_content"`
-			Role             string `json:"role"`
+			Content          string          `json:"content"`
+			Reasoning        string          `json:"reasoning"`
+			ReasoningContent string          `json:"reasoning_content"`
+			Role             string          `json:"role"`
+			ToolCalls        json.RawMessage `json:"tool_calls"`
 		} `json:"delta"`
 		Message struct {
 			Content string `json:"content"`
@@ -742,6 +762,48 @@ func (c *upstreamChunk) deltaReasoning() string {
 	return ch.Delta.ReasoningContent
 }
 
+// deltaToolCalls returns the raw tool_calls delta, which the upstream already
+// emits in OpenAI format (index / id / type / function{name,arguments}).
+func (c *upstreamChunk) deltaToolCalls() json.RawMessage {
+	if len(c.Choices) == 0 {
+		return nil
+	}
+	raw := bytes.TrimSpace(c.Choices[0].Delta.ToolCalls)
+	if len(raw) == 0 || string(raw) == "null" || string(raw) == "[]" {
+		return nil
+	}
+	return raw
+}
+
+type toolCallDelta struct {
+	Index    int    `json:"index"`
+	ID       string `json:"id"`
+	Type     string `json:"type"`
+	Function struct {
+		Name      string `json:"name"`
+		Arguments string `json:"arguments"`
+	} `json:"function"`
+}
+
+func (c *upstreamChunk) toolCallDeltas() []toolCallDelta {
+	raw := c.deltaToolCalls()
+	if raw == nil {
+		return nil
+	}
+	var out []toolCallDelta
+	if err := json.Unmarshal(raw, &out); err != nil {
+		return nil
+	}
+	return out
+}
+
+type toolCallAcc struct {
+	id   string
+	typ  string
+	name strings.Builder
+	args strings.Builder
+}
+
 func (c *upstreamChunk) finishReason() string {
 	if len(c.Choices) == 0 {
 		return ""
@@ -765,6 +827,7 @@ func (c *upstreamChunk) fullContent() string {
 func (a *app) serveNonStream(w http.ResponseWriter, body io.Reader, model string) {
 	var content strings.Builder
 	var reasoning strings.Builder
+	var toolCalls []*toolCallAcc
 	var usage map[string]any
 	finish := "stop"
 	respID := "chatcmpl-" + randomHex()
@@ -793,6 +856,24 @@ func (a *app) serveNonStream(w http.ResponseWriter, body io.Reader, model string
 		if chunk.Usage != nil {
 			usage = chunk.Usage
 		}
+		for _, td := range chunk.toolCallDeltas() {
+			idx := td.Index
+			if idx < 0 {
+				idx = 0
+			}
+			for len(toolCalls) <= idx {
+				toolCalls = append(toolCalls, &toolCallAcc{})
+			}
+			acc := toolCalls[idx]
+			if td.ID != "" {
+				acc.id = td.ID
+			}
+			if td.Type != "" {
+				acc.typ = td.Type
+			}
+			acc.name.WriteString(td.Function.Name)
+			acc.args.WriteString(td.Function.Arguments)
+		}
 		if t := chunk.deltaReasoning(); t != "" {
 			reasoning.WriteString(t)
 		}
@@ -809,6 +890,27 @@ func (a *app) serveNonStream(w http.ResponseWriter, body io.Reader, model string
 	message := map[string]any{"role": "assistant", "content": content.String()}
 	if reasoning.Len() > 0 {
 		message["reasoning_content"] = reasoning.String()
+	}
+	if len(toolCalls) > 0 {
+		out := make([]map[string]any, 0, len(toolCalls))
+		for _, tc := range toolCalls {
+			typ := tc.typ
+			if typ == "" {
+				typ = "function"
+			}
+			out = append(out, map[string]any{
+				"id":   tc.id,
+				"type": typ,
+				"function": map[string]any{
+					"name":      tc.name.String(),
+					"arguments": tc.args.String(),
+				},
+			})
+		}
+		message["tool_calls"] = out
+		if content.Len() == 0 {
+			message["content"] = nil
+		}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"id":      respID,
@@ -930,6 +1032,15 @@ func (a *app) serveStream(w http.ResponseWriter, r *http.Request, resp *http.Res
 			if !writeChunk(map[string]any{
 				"index":         0,
 				"delta":         map[string]any{"content": text},
+				"finish_reason": nil,
+			}, nil) {
+				return
+			}
+		}
+		if tc := chunk.deltaToolCalls(); tc != nil {
+			if !writeChunk(map[string]any{
+				"index":         0,
+				"delta":         map[string]any{"tool_calls": tc},
 				"finish_reason": nil,
 			}, nil) {
 				return
